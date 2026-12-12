@@ -1,15 +1,5 @@
 import React from 'react';
-import {
-  Vote,
-  Users,
-  MapPin,
-  BarChart3,
-  ShieldCheck,
-  LogOut,
-  Home,
-  CheckCircle2,
-  Lock,
-} from 'lucide-react';
+import { LogOut } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Navbar({ activeTab, setActiveTab }) {
@@ -20,91 +10,101 @@ export default function Navbar({ activeTab, setActiveTab }) {
   const isVotante = user && user.role === 'VOTANTE';
 
   const navItems = [
-    { id: 'inicio', label: 'Inicio', icon: Home, show: true },
-    { id: 'candidatos', label: 'Candidatos', icon: Users, show: true },
-    { id: 'sedes', label: 'Sedes y Mesas', icon: MapPin, show: true },
-    { id: 'votar', label: isVotante && user.ha_votado ? 'Comprobante' : 'Votar', icon: Vote, show: isVotante },
-    { id: 'resultados', label: 'Resultados', icon: BarChart3, show: true },
-    { id: 'admin', label: 'Administración', icon: ShieldCheck, show: isAdmin },
+    { id: 'inicio', label: 'Inicio', show: true },
+    { id: 'candidatos', label: 'Candidaturas', show: true },
+    { id: 'sedes', label: 'Sedes y Mesas', show: true },
+    {
+      id: 'votar',
+      label: isVotante && user.ha_votado ? 'Comprobante' : 'Cabina de Voto',
+      show: isVotante,
+    },
+    { id: 'resultados', label: 'Escrutinio', show: true },
+    { id: 'admin', label: 'Administración', show: isAdmin },
   ].filter((item) => item.show);
 
-  const badgeEstado =
-    proceso?.estado === 'ABIERTO' && proceso?.horario_abierto
-      ? { text: 'Proceso Abierto', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' }
-      : proceso?.estado === 'CERRADO'
-        ? { text: 'Proceso Cerrado', cls: 'bg-slate-200 text-slate-800 border-slate-300' }
-        : { text: 'En Configuración', cls: 'bg-amber-100 text-amber-800 border-amber-200' };
+  const isOpen = proceso?.estado === 'ABIERTO' && proceso?.horario_abierto;
+  const statusLabel = isOpen
+    ? 'JORNADA ABIERTA'
+    : proceso?.estado === 'CERRADO'
+      ? 'PROCESO CERRADO'
+      : 'CONFIGURACIÓN';
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+    <header className="no-print sticky top-0 z-40 border-b border-[#E2E2DB] bg-[#F6F6F3]/95 backdrop-blur-sm">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
+        {/* Minimalist institutional wordmark */}
         <button
           type="button"
           onClick={() => setActiveTab('inicio')}
-          className="flex items-center gap-3 text-left"
+          className="flex items-center gap-3 py-3.5 text-left"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-700 text-white shadow-sm">
-            <Vote className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-base font-bold tracking-tight text-slate-900">
-                Sistema Electoral UCE
-              </span>
-              {proceso && (
-                <span
-                  className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badgeEstado.cls}`}
-                >
-                  {proceso.estado === 'ABIERTO' && proceso.horario_abierto ? (
-                    <CheckCircle2 className="h-3 w-3" />
-                  ) : (
-                    <Lock className="h-3 w-3" />
-                  )}
-                  {badgeEstado.text}
-                </span>
-              )}
-            </div>
-            <p className="text-xs text-slate-500">
-              Quito &amp; El Valle · 8 Mesas · 1 Presidente + 8 Directores
-            </p>
+          <span className="h-4 w-[3px] bg-[#9B1C1C]" aria-hidden="true" />
+          <div className="flex items-baseline gap-2.5">
+            <span className="text-[15px] font-semibold tracking-tight text-[#141413]">
+              UCE Electoral
+            </span>
+            <span className="hidden font-mono-tabular text-[11px] text-[#66655D] sm:inline">
+              2026–2027
+            </span>
           </div>
         </button>
 
-        <nav className="flex flex-wrap items-center gap-1">
+        {/* Text-only hairline navigation */}
+        <nav className="flex items-center gap-1 overflow-x-auto sm:gap-5">
           {navItems.map((item) => {
-            const Icon = item.icon;
             const active = activeTab === item.id;
             return (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => setActiveTab(item.id)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
-                  active
-                    ? 'bg-blue-700 text-white shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                className={`relative whitespace-nowrap px-2 py-4 text-[13px] font-medium transition ${
+                  active ? 'text-[#141413]' : 'text-[#6B6A62] hover:text-[#141413]'
                 }`}
               >
-                <Icon className="h-4 w-4" />
                 {item.label}
+                {active && (
+                  <span
+                    className="absolute inset-x-1 bottom-0 h-[2px] bg-[#141413]"
+                    aria-hidden="true"
+                  />
+                )}
               </button>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        {/* Right: restrained live indicator + session */}
+        <div className="flex shrink-0 items-center gap-3 py-2.5">
+          {proceso && (
+            <div className="hidden items-center gap-2 border-r border-[#E2E2DB] pr-3 md:flex">
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  isOpen
+                    ? 'bg-[#15803D]'
+                    : proceso.estado === 'CERRADO'
+                      ? 'bg-[#66655D]'
+                      : 'bg-[#B45309]'
+                }`}
+              />
+              <span className="font-mono-tabular text-[10px] font-medium tracking-[0.08em] text-[#57564F]">
+                {statusLabel}
+              </span>
+            </div>
+          )}
+
           {user ? (
-            <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5">
-              <div className="text-right">
-                <p className="text-xs font-semibold text-slate-900">
+            <div className="flex items-center gap-2.5">
+              <div className="hidden text-right sm:block">
+                <p className="text-xs font-medium leading-tight text-[#141413]">
                   {user.role === 'VOTANTE'
-                    ? `${user.nombres} ${user.apellidos}`
-                    : user.nombre_completo}
+                    ? `${user.nombres.split(' ')[0]} ${user.apellidos.split(' ')[0]}`
+                    : user.username}
                 </p>
-                <p className="text-[11px] text-slate-500">
+                <p className="font-mono-tabular text-[10px] text-[#66655D]">
                   {user.role === 'VOTANTE'
-                    ? `${user.sede_nombre} · ${user.mesa_nombre} (${user.rango_mesa})`
-                    : `Rol: ${user.role}`}
+                    ? `${user.sede_codigo} · M${user.mesa_numero} (${user.rango_mesa})`
+                    : user.role}
                 </p>
               </div>
               <button
@@ -114,14 +114,14 @@ export default function Navbar({ activeTab, setActiveTab }) {
                   setActiveTab('inicio');
                 }}
                 title="Cerrar sesión"
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-red-50 hover:text-red-600"
+                className="flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#E2E2DB] bg-white text-[#57564F] hover:border-[#141413] hover:text-[#141413]"
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-3.5 w-3.5" />
               </button>
             </div>
           ) : (
-            <span className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-600">
-              Acceso público
+            <span className="hidden font-mono-tabular text-[11px] text-[#66655D] sm:inline">
+              CONSULTA PÚBLICA
             </span>
           )}
         </div>

@@ -1,18 +1,4 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import {
-  Settings,
-  Users,
-  MapPin,
-  ClipboardList,
-  Play,
-  RotateCcw,
-  Plus,
-  CheckCircle2,
-  AlertCircle,
-  History,
-  Lock,
-  Unlock,
-} from 'lucide-react';
 import { apiRequest } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -37,7 +23,6 @@ export default function AdminPage({ onNavigate }) {
   const [feedback, setFeedback] = useState({ type: '', text: '' });
   const [busy, setBusy] = useState(false);
 
-  // Forms
   const [procForm, setProcForm] = useState({
     nombre: '',
     descripcion: '',
@@ -62,7 +47,7 @@ export default function AdminPage({ onNavigate }) {
     nombre: '',
     siglas: '',
     eslogan: '',
-    color_hex: '#0284c7',
+    color_hex: '#1e3a8a',
     propuesta1: '',
   });
 
@@ -153,7 +138,7 @@ export default function AdminPage({ onNavigate }) {
         },
       });
       await Promise.all([loadAll(), refreshProceso()]);
-      showMsg('ok', 'Configuración del proceso electoral actualizada correctamente.');
+      showMsg('ok', 'Configuración electoral guardada.');
     } catch (err) {
       showMsg('error', err.message);
     } finally {
@@ -164,12 +149,9 @@ export default function AdminPage({ onNavigate }) {
   const handleQuickState = async (nuevoEstado) => {
     setBusy(true);
     try {
-      await apiRequest('/admin/proceso', {
-        method: 'PUT',
-        body: { estado: nuevoEstado },
-      });
+      await apiRequest('/admin/proceso', { method: 'PUT', body: { estado: nuevoEstado } });
       await Promise.all([loadAll(), refreshProceso()]);
-      showMsg('ok', `Estado del proceso actualizado a ${nuevoEstado}.`);
+      showMsg('ok', `Estado actualizado a ${nuevoEstado}.`);
     } catch (err) {
       showMsg('error', err.message);
     } finally {
@@ -185,7 +167,7 @@ export default function AdminPage({ onNavigate }) {
         body: { estado: nextState },
       });
       await loadAll();
-      showMsg('ok', `${mesa.nombre} cambiada a ${nextState}.`);
+      showMsg('ok', `${mesa.nombre} → ${nextState}.`);
     } catch (err) {
       showMsg('error', err.message);
     }
@@ -198,7 +180,7 @@ export default function AdminPage({ onNavigate }) {
       await Promise.all([loadAll(), refreshProceso()]);
       showMsg(
         'ok',
-        `${res.mensaje} Cuadratura exacta: ${res.cuadratura.cuadra_exacto ? 'VERIFICADA' : 'REVISAR'}.`
+        `${res.mensaje} Cuadratura verificada: ${res.cuadratura.cuadra_exacto ? 'OK' : 'REVISAR'}.`
       );
     } catch (err) {
       showMsg('error', err.message);
@@ -228,7 +210,7 @@ export default function AdminPage({ onNavigate }) {
         body: { mesas: rangeEdits[sedeId] },
       });
       await loadAll();
-      showMsg('ok', 'Rangos alfabéticos actualizados y padrón reasignado sin solapamientos.');
+      showMsg('ok', 'Rangos validados y padrón reasignado sin solapamientos.');
     } catch (err) {
       showMsg('error', err.message);
     } finally {
@@ -248,7 +230,7 @@ export default function AdminPage({ onNavigate }) {
       await Promise.all([loadAll(), refreshProceso()]);
       showMsg(
         'ok',
-        `Votante registrado y asignado automáticamente a ${res.votante.mesa_nombre} (${res.votante.rango_mesa}).`
+        `Registrado en padrón → ${res.votante.mesa_nombre} (${res.votante.rango_mesa}).`
       );
     } catch (err) {
       showMsg('error', err.message);
@@ -264,7 +246,7 @@ export default function AdminPage({ onNavigate }) {
         body: { habilitado: !v.habilitado },
       });
       await loadAll();
-      showMsg('ok', `Votante ${v.cedula} ${!v.habilitado ? 'habilitado' : 'inhabilitado'}.`);
+      showMsg('ok', `C.I. ${v.cedula}: ${!v.habilitado ? 'HABILITADO' : 'INHABILITADO'}.`);
     } catch (err) {
       showMsg('error', err.message);
     }
@@ -285,9 +267,16 @@ export default function AdminPage({ onNavigate }) {
           propuestas: newLista.propuesta1 ? [newLista.propuesta1] : [],
         },
       });
-      setNewLista({ numero: '', nombre: '', siglas: '', eslogan: '', color_hex: '#0284c7', propuesta1: '' });
+      setNewLista({
+        numero: '',
+        nombre: '',
+        siglas: '',
+        eslogan: '',
+        color_hex: '#1e3a8a',
+        propuesta1: '',
+      });
       await Promise.all([loadAll(), refreshProceso()]);
-      showMsg('ok', 'Nueva lista registrada correctamente.');
+      showMsg('ok', 'Lista registrada correctamente.');
     } catch (err) {
       showMsg('error', err.message);
     } finally {
@@ -330,124 +319,125 @@ export default function AdminPage({ onNavigate }) {
     );
   });
 
+  const inputCls =
+    'w-full rounded-[4px] border border-[#D4D3CA] bg-[#FAFAF8] px-3 py-2 text-sm text-[#141413] focus:border-[#141413] focus:bg-white focus:outline-none';
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#141413] pb-5">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">Panel de Administración Electoral</h1>
-          <p className="text-sm text-slate-600">
-            Gestión de jornada, listas, sedes, 8 mesas, padrón y simulación consolidada.
+          <p className="font-mono-tabular text-[11px] uppercase tracking-[0.1em] text-[#66655D]">
+            Tribunal Electoral · Consola de Gestión
           </p>
+          <h1 className="font-serif-editorial mt-1 text-4xl text-[#141413]">
+            Administración Electoral
+          </h1>
         </div>
         <button
           type="button"
           onClick={() => onNavigate('resultados')}
-          className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+          className="rounded-[5px] bg-[#141413] px-4 py-2 text-xs font-medium text-[#F6F6F3] hover:bg-[#2A2A27]"
         >
-          Ver Escrutinio Consolidado
+          Ver escrutinio consolidado
         </button>
       </div>
 
       {feedback.text && (
         <div
-          className={`flex items-center gap-2 rounded-xl border px-4 py-3 text-sm font-medium ${
+          className={`border-l-2 px-4 py-2.5 text-xs ${
             feedback.type === 'ok'
-              ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
-              : 'border-red-200 bg-red-50 text-red-700'
+              ? 'border-[#15803D] bg-[#F0FDF4] text-[#15803D]'
+              : 'border-[#9B1C1C] bg-[#FDF2F2] text-[#9B1C1C]'
           }`}
         >
-          {feedback.type === 'ok' ? (
-            <CheckCircle2 className="h-4 w-4 shrink-0" />
-          ) : (
-            <AlertCircle className="h-4 w-4 shrink-0" />
-          )}
-          <span>{feedback.text}</span>
+          {feedback.text}
         </div>
       )}
 
-      {/* Tabs */}
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      {/* Minimalist Underline Tabs */}
+      <div className="flex flex-wrap gap-6 border-b border-[#E2E2DB]">
         {[
-          { id: 'control', label: 'Jornada y Simulación', icon: Settings },
-          { id: 'listas', label: 'Listas y Candidatos', icon: Users },
-          { id: 'sedes', label: 'Sedes y 8 Mesas', icon: MapPin },
-          { id: 'padron', label: `Padrón (${padron.length})`, icon: ClipboardList },
-          ...(isFullAdmin ? [{ id: 'auditoria', label: 'Auditoría', icon: History }] : []),
-        ].map((t) => {
-          const Icon = t.icon;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id)}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
-                tab === t.id
-                  ? 'bg-slate-900 text-white'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              {t.label}
-            </button>
-          );
-        })}
+          { id: 'control', label: 'Jornada y Simulación' },
+          { id: 'listas', label: 'Listas y Candidatos' },
+          { id: 'sedes', label: 'Sedes y 8 Mesas' },
+          { id: 'padron', label: `Padrón (${padron.length})` },
+          ...(isFullAdmin ? [{ id: 'auditoria', label: 'Auditoría' }] : []),
+        ].map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => setTab(t.id)}
+            className={`relative pb-3 text-[13px] font-medium ${
+              tab === t.id ? 'text-[#141413]' : 'text-[#66655D] hover:text-[#141413]'
+            }`}
+          >
+            {t.label}
+            {tab === t.id && (
+              <span className="absolute inset-x-0 bottom-[-1px] h-[2px] bg-[#141413]" />
+            )}
+          </button>
+        ))}
       </div>
 
-      {/* TAB 1: CONTROL & SIMULACION */}
+      {/* TAB 1: CONTROL */}
       {tab === 'control' && proceso && (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-7">
+        <div className="grid gap-8 lg:grid-cols-12">
+          <div className="space-y-8 lg:col-span-7">
             <form
               onSubmit={handleSaveProceso}
-              className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+              className="space-y-4 border border-[#E2E2DB] bg-white p-6"
             >
-              <h2 className="text-lg font-bold text-slate-900">Configuración del Proceso Electoral</h2>
+              <h2 className="text-xs font-semibold uppercase tracking-[0.1em] text-[#141413]">
+                Parámetros de la Elección
+              </h2>
               <div>
-                <label className="mb-1 block text-xs font-semibold text-slate-600">
-                  Nombre de la Elección
+                <label className="mb-1 block font-mono-tabular text-[10px] uppercase text-[#66655D]">
+                  Nombre
                 </label>
                 <input
                   type="text"
                   disabled={!isFullAdmin}
                   value={procForm.nombre}
                   onChange={(e) => setProcForm({ ...procForm, nombre: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className={inputCls}
                 />
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
-                    Fecha y Hora de Inicio
+                  <label className="mb-1 block font-mono-tabular text-[10px] uppercase text-[#66655D]">
+                    Apertura
                   </label>
                   <input
                     type="datetime-local"
                     disabled={!isFullAdmin}
                     value={procForm.fecha_inicio}
                     onChange={(e) => setProcForm({ ...procForm, fecha_inicio: e.target.value })}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className={inputCls}
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
-                    Fecha y Hora de Cierre
+                  <label className="mb-1 block font-mono-tabular text-[10px] uppercase text-[#66655D]">
+                    Cierre
                   </label>
                   <input
                     type="datetime-local"
                     disabled={!isFullAdmin}
                     value={procForm.fecha_fin}
                     onChange={(e) => setProcForm({ ...procForm, fecha_fin: e.target.value })}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className={inputCls}
                   />
                 </div>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">Estado</label>
+                  <label className="mb-1 block font-mono-tabular text-[10px] uppercase text-[#66655D]">
+                    Estado
+                  </label>
                   <select
                     disabled={!isFullAdmin}
                     value={procForm.estado}
                     onChange={(e) => setProcForm({ ...procForm, estado: e.target.value })}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className={inputCls}
                   >
                     <option value="CONFIGURACION">CONFIGURACION</option>
                     <option value="ABIERTO">ABIERTO</option>
@@ -455,8 +445,8 @@ export default function AdminPage({ onNavigate }) {
                   </select>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-slate-600">
-                    Cupos de Directores
+                  <label className="mb-1 block font-mono-tabular text-[10px] uppercase text-[#66655D]">
+                    Cupos Directores
                   </label>
                   <input
                     type="number"
@@ -467,7 +457,7 @@ export default function AdminPage({ onNavigate }) {
                     onChange={(e) =>
                       setProcForm({ ...procForm, cupos_directores: Number(e.target.value) })
                     }
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className={inputCls}
                   />
                 </div>
               </div>
@@ -475,45 +465,41 @@ export default function AdminPage({ onNavigate }) {
                 <button
                   type="submit"
                   disabled={busy}
-                  className="rounded-xl bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+                  className="rounded-[5px] bg-[#141413] px-5 py-2 text-xs font-medium text-[#F6F6F3] hover:bg-[#2A2A27]"
                 >
-                  Guardar Configuración
+                  Guardar cambios
                 </button>
               )}
             </form>
 
-            {/* Control individual de las 8 mesas */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="text-lg font-bold text-slate-900">Control de Apertura / Cierre de Mesas</h2>
-              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="border border-[#E2E2DB] bg-white p-6">
+              <h2 className="text-xs font-semibold uppercase tracking-[0.1em] text-[#141413]">
+                Estado Individual de las 8 Mesas
+              </h2>
+              <div className="mt-4 divide-y divide-[#EFEFE9] border-t border-[#EFEFE9]">
                 {sedes.flatMap((s) =>
                   s.mesas.map((m) => (
                     <div
                       key={m.id}
-                      className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5"
+                      className="flex items-center justify-between py-2.5 text-sm"
                     >
                       <div>
-                        <p className="text-sm font-bold text-slate-900">
+                        <span className="font-medium text-[#141413]">
                           {s.nombre} · {m.nombre}
-                        </p>
-                        <p className="text-xs text-slate-500">
-                          Rango {m.rango} · {m.total_papeletas} papeletas
-                        </p>
+                        </span>
+                        <span className="font-mono-tabular ml-2 text-xs text-[#66655D]">
+                          ({m.rango}) · {m.total_papeletas} papeletas
+                        </span>
                       </div>
                       <button
                         type="button"
                         onClick={() => handleToggleMesa(m)}
-                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-bold ${
+                        className={`rounded-[4px] border px-2.5 py-1 font-mono-tabular text-[11px] ${
                           m.estado === 'ABIERTA'
-                            ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
-                            : 'bg-slate-200 text-slate-700 hover:bg-slate-300'
+                            ? 'border-[#15803D] text-[#15803D] hover:bg-[#F0FDF4]'
+                            : 'border-[#D4D3CA] text-[#6B6A62] hover:border-[#141413]'
                         }`}
                       >
-                        {m.estado === 'ABIERTA' ? (
-                          <Unlock className="h-3.5 w-3.5" />
-                        ) : (
-                          <Lock className="h-3.5 w-3.5" />
-                        )}
                         {m.estado}
                       </button>
                     </div>
@@ -523,56 +509,56 @@ export default function AdminPage({ onNavigate }) {
             </div>
           </div>
 
-          {/* Acciones rápidas y simulación */}
-          <div className="space-y-6 lg:col-span-5">
+          <div className="lg:col-span-5">
             {isFullAdmin && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-                <h2 className="text-lg font-bold text-slate-900">Acciones Rápidas de Jornada</h2>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => handleQuickState('ABIERTO')}
-                    className="rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
-                  >
-                    Abrir Votación
-                  </button>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => handleQuickState('CERRADO')}
-                    className="rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-rose-700"
-                  >
-                    Cerrar y Publicar Resultados
-                  </button>
+              <div className="space-y-6 border border-[#E2E2DB] bg-white p-6">
+                <div>
+                  <h2 className="text-xs font-semibold uppercase tracking-[0.1em] text-[#141413]">
+                    Control Rápido de Jornada
+                  </h2>
+                  <div className="mt-3 grid grid-cols-2 gap-2.5">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => handleQuickState('ABIERTO')}
+                      className="rounded-[5px] border border-[#15803D] bg-white py-2 text-xs font-medium text-[#15803D] hover:bg-[#F0FDF4]"
+                    >
+                      Abrir votación
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => handleQuickState('CERRADO')}
+                      className="rounded-[5px] bg-[#9B1C1C] py-2 text-xs font-medium text-white hover:bg-[#7F1D1D]"
+                    >
+                      Cerrar y publicar
+                    </button>
+                  </div>
                 </div>
 
-                <div className="border-t border-slate-200 pt-4 space-y-3">
-                  <h3 className="text-sm font-bold text-slate-900">
-                    Simulación Controlada de 8 Mesas (T23)
+                <div className="border-t border-[#EFEFE9] pt-5 space-y-3">
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.1em] text-[#141413]">
+                    Simulación de 8 Mesas (T23)
                   </h3>
-                  <p className="text-xs text-slate-600">
-                    Genera 160 papeletas reproducibles (20 por cada una de las 8 mesas en Quito y El
-                    Valle) con voto cruzado entre listas, blancos y nulos, verificando cuadratura
-                    exacta.
+                  <p className="text-xs leading-relaxed text-[#57564F]">
+                    Genera 160 papeletas reproducibles en Quito y El Valle (voto cruzado, blancos y
+                    nulos) y valida la cuadratura exacta contra control independiente.
                   </p>
                   <button
                     type="button"
                     disabled={busy}
                     onClick={handleRunSimulation}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-800 disabled:opacity-60"
+                    className="w-full rounded-[5px] bg-[#141413] py-2.5 text-xs font-medium text-[#F6F6F3] hover:bg-[#2A2A27]"
                   >
-                    <Play className="h-4 w-4" />
-                    Ejecutar Simulación 8 Mesas
+                    Ejecutar simulación 8 mesas
                   </button>
                   <button
                     type="button"
                     disabled={busy}
                     onClick={handleResetDemo}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                    className="w-full rounded-[5px] border border-[#D4D3CA] bg-white py-2.5 text-xs font-medium text-[#141413] hover:border-[#141413]"
                   >
-                    <RotateCcw className="h-4 w-4" />
-                    Reiniciar Base de Datos Demo
+                    Restablecer datos demo
                   </button>
                 </div>
               </div>
@@ -581,18 +567,17 @@ export default function AdminPage({ onNavigate }) {
         </div>
       )}
 
-      {/* TAB 2: LISTAS Y CANDIDATOS */}
+      {/* TAB 2: LISTAS */}
       {tab === 'listas' && (
-        <div className="space-y-6">
+        <div className="space-y-8">
           {isFullAdmin && (
             <div className="grid gap-6 lg:grid-cols-2">
               <form
                 onSubmit={handleCreateLista}
-                className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                className="space-y-3 border border-[#E2E2DB] bg-white p-6"
               >
-                <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                  <Plus className="h-4 w-4 text-blue-700" />
-                  Crear Nueva Lista
+                <h2 className="text-xs font-semibold uppercase tracking-[0.1em] text-[#141413]">
+                  Registrar Lista
                 </h2>
                 <div className="grid grid-cols-3 gap-2">
                   <input
@@ -602,7 +587,7 @@ export default function AdminPage({ onNavigate }) {
                     placeholder="N.º"
                     value={newLista.numero}
                     onChange={(e) => setNewLista({ ...newLista, numero: e.target.value })}
-                    className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className={inputCls}
                   />
                   <input
                     type="text"
@@ -610,13 +595,13 @@ export default function AdminPage({ onNavigate }) {
                     placeholder="Siglas"
                     value={newLista.siglas}
                     onChange={(e) => setNewLista({ ...newLista, siglas: e.target.value })}
-                    className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className={inputCls}
                   />
                   <input
                     type="color"
                     value={newLista.color_hex}
                     onChange={(e) => setNewLista({ ...newLista, color_hex: e.target.value })}
-                    className="h-10 w-full rounded-xl border border-slate-300 p-1"
+                    className="h-10 w-full rounded-[4px] border border-[#D4D3CA] bg-white p-1"
                   />
                 </div>
                 <input
@@ -625,44 +610,43 @@ export default function AdminPage({ onNavigate }) {
                   placeholder="Nombre oficial de la lista"
                   value={newLista.nombre}
                   onChange={(e) => setNewLista({ ...newLista, nombre: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className={inputCls}
                 />
                 <input
                   type="text"
                   placeholder="Eslogan"
                   value={newLista.eslogan}
                   onChange={(e) => setNewLista({ ...newLista, eslogan: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className={inputCls}
                 />
                 <input
                   type="text"
                   placeholder="Propuesta principal"
                   value={newLista.propuesta1}
                   onChange={(e) => setNewLista({ ...newLista, propuesta1: e.target.value })}
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className={inputCls}
                 />
                 <button
                   type="submit"
                   disabled={busy}
-                  className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+                  className="rounded-[5px] bg-[#141413] px-4 py-2 text-xs font-medium text-[#F6F6F3]"
                 >
-                  Guardar Lista
+                  Guardar lista
                 </button>
               </form>
 
               <form
                 onSubmit={handleCreateCandidato}
-                className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                className="space-y-3 border border-[#E2E2DB] bg-white p-6"
               >
-                <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-                  <Plus className="h-4 w-4 text-emerald-700" />
-                  Agregar Candidato a Lista
+                <h2 className="text-xs font-semibold uppercase tracking-[0.1em] text-[#141413]">
+                  Registrar Candidato
                 </h2>
                 <div className="grid grid-cols-2 gap-2">
                   <select
                     value={newCand.lista_id}
                     onChange={(e) => setNewCand({ ...newCand, lista_id: e.target.value })}
-                    className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className={inputCls}
                   >
                     {listas.map((l) => (
                       <option key={l.id} value={l.id}>
@@ -673,7 +657,7 @@ export default function AdminPage({ onNavigate }) {
                   <select
                     value={newCand.dignidad}
                     onChange={(e) => setNewCand({ ...newCand, dignidad: e.target.value })}
-                    className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className={inputCls}
                   >
                     <option value="PRESIDENTE">PRESIDENTE</option>
                     <option value="DIRECTOR">DIRECTOR</option>
@@ -686,7 +670,7 @@ export default function AdminPage({ onNavigate }) {
                     placeholder="Nombres"
                     value={newCand.nombres}
                     onChange={(e) => setNewCand({ ...newCand, nombres: e.target.value })}
-                    className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className={inputCls}
                   />
                   <input
                     type="text"
@@ -694,31 +678,31 @@ export default function AdminPage({ onNavigate }) {
                     placeholder="Apellidos"
                     value={newCand.apellidos}
                     onChange={(e) => setNewCand({ ...newCand, apellidos: e.target.value })}
-                    className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className={inputCls}
                   />
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <input
                     type="text"
-                    placeholder="Código (ej. D9)"
+                    placeholder="Código"
                     value={newCand.codigo_referencia}
                     onChange={(e) => setNewCand({ ...newCand, codigo_referencia: e.target.value })}
-                    className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className={inputCls}
                   />
                   <input
                     type="text"
                     placeholder="Propuesta clave"
                     value={newCand.propuesta_clave}
                     onChange={(e) => setNewCand({ ...newCand, propuesta_clave: e.target.value })}
-                    className="col-span-2 rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                    className={`col-span-2 ${inputCls}`}
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+                  className="rounded-[5px] bg-[#141413] px-4 py-2 text-xs font-medium text-[#F6F6F3]"
                 >
-                  Registrar Candidato
+                  Agregar candidato
                 </button>
               </form>
             </div>
@@ -726,60 +710,46 @@ export default function AdminPage({ onNavigate }) {
 
           <div className="grid gap-4 md:grid-cols-2">
             {listas.map((l) => (
-              <div key={l.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span
-                    className="rounded-lg px-2.5 py-1 text-xs font-bold text-white"
-                    style={{ backgroundColor: l.color_hex }}
-                  >
-                    Lista {l.numero} · {l.siglas}
+              <div
+                key={l.id}
+                className="border border-[#E2E2DB] bg-white p-5"
+                style={{ borderTop: `3px solid ${l.color_hex}` }}
+              >
+                <div className="flex items-center justify-between font-mono-tabular text-xs">
+                  <span className="font-semibold text-[#141413]">
+                    LISTA {String(l.numero).padStart(2, '0')} · {l.siglas}
                   </span>
-                  <span className="text-xs text-slate-500">
-                    {l.presidente ? '1 Presidente' : 'Sin Presidente'} · {l.directores.length}/8
-                    Directores
+                  <span className="text-[#66655D]">
+                    {l.presidente ? '1 Pres.' : '0 Pres.'} · {l.directores.length}/8 Dir.
                   </span>
                 </div>
-                <h3 className="mt-2 font-bold text-slate-900">{l.nombre}</h3>
+                <p className="mt-1.5 font-semibold text-[#141413]">{l.nombre}</p>
                 {l.presidente && (
-                  <p className="mt-1 text-xs text-slate-700">
-                    <strong>Presidente:</strong> {l.presidente.nombres} {l.presidente.apellidos} (
-                    {l.presidente.codigo_referencia})
+                  <p className="mt-1 text-xs text-[#57564F]">
+                    Presidente: {l.presidente.nombres} {l.presidente.apellidos}
                   </p>
                 )}
-                <div className="mt-2 flex flex-wrap gap-1">
-                  {l.directores.map((d) => (
-                    <span
-                      key={d.id}
-                      className="rounded bg-slate-100 px-2 py-0.5 text-[11px] text-slate-700"
-                    >
-                      {d.codigo_referencia}: {d.nombres}
-                    </span>
-                  ))}
-                </div>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* TAB 3: SEDES Y RANGOS DE MESAS */}
+      {/* TAB 3: SEDES */}
       {tab === 'sedes' && (
         <div className="grid gap-6 lg:grid-cols-2">
           {sedes.map((sede) => (
-            <div key={sede.id} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+            <div key={sede.id} className="space-y-4 border border-[#E2E2DB] bg-white p-6">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">{sede.nombre}</h2>
-                <p className="text-xs text-slate-500">
-                  Los rangos deben cubrir A–Z sin huecos ni solapamientos.
+                <h2 className="font-serif-editorial text-2xl text-[#141413]">{sede.nombre}</h2>
+                <p className="text-xs text-[#6B6A62]">
+                  Cobertura obligatoria A–Z continua y sin solapamientos.
                 </p>
               </div>
-              <div className="space-y-2.5">
+              <div className="divide-y divide-[#EFEFE9] border-y border-[#EFEFE9]">
                 {(rangeEdits[sede.id] || []).map((m, idx) => (
-                  <div
-                    key={m.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5"
-                  >
-                    <span className="text-sm font-bold text-slate-800">{m.nombre}</span>
+                  <div key={m.id} className="flex items-center justify-between py-2.5">
+                    <span className="text-sm font-medium text-[#141413]">{m.nombre}</span>
                     <div className="flex items-center gap-2">
                       <input
                         type="text"
@@ -791,9 +761,9 @@ export default function AdminPage({ onNavigate }) {
                           next[idx] = { ...next[idx], letra_inicio: e.target.value.toUpperCase() };
                           setRangeEdits({ ...rangeEdits, [sede.id]: next });
                         }}
-                        className="w-12 rounded-lg border border-slate-300 bg-white py-1 text-center font-mono text-sm font-bold uppercase"
+                        className="font-mono-tabular w-10 rounded-[4px] border border-[#D4D3CA] py-1 text-center text-sm uppercase"
                       />
-                      <span className="text-slate-400">—</span>
+                      <span className="text-[#66655D]">—</span>
                       <input
                         type="text"
                         maxLength={1}
@@ -804,7 +774,7 @@ export default function AdminPage({ onNavigate }) {
                           next[idx] = { ...next[idx], letra_fin: e.target.value.toUpperCase() };
                           setRangeEdits({ ...rangeEdits, [sede.id]: next });
                         }}
-                        className="w-12 rounded-lg border border-slate-300 bg-white py-1 text-center font-mono text-sm font-bold uppercase"
+                        className="font-mono-tabular w-10 rounded-[4px] border border-[#D4D3CA] py-1 text-center text-sm uppercase"
                       />
                     </div>
                   </div>
@@ -815,9 +785,9 @@ export default function AdminPage({ onNavigate }) {
                   type="button"
                   disabled={busy}
                   onClick={() => handleSaveRanges(sede.id)}
-                  className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+                  className="rounded-[5px] bg-[#141413] px-4 py-2 text-xs font-medium text-[#F6F6F3]"
                 >
-                  Validar y Guardar Rangos ({sede.nombre})
+                  Validar y guardar rangos
                 </button>
               )}
             </div>
@@ -825,25 +795,25 @@ export default function AdminPage({ onNavigate }) {
         </div>
       )}
 
-      {/* TAB 4: PADRÓN ELECTORAL */}
+      {/* TAB 4: PADRÓN */}
       {tab === 'padron' && (
         <div className="space-y-6">
           {isFullAdmin && (
             <form
               onSubmit={handleAddVoter}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-3"
+              className="space-y-3 border border-[#E2E2DB] bg-white p-5"
             >
-              <h2 className="text-base font-bold text-slate-900">
-                Registrar Nuevo Estudiante en el Padrón (asignación automática de mesa)
+              <h2 className="text-xs font-semibold uppercase tracking-[0.1em] text-[#141413]">
+                Registrar Votante (asignación automática de mesa)
               </h2>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+              <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-6">
                 <input
                   type="text"
                   required
-                  placeholder="Cédula (10 dígitos)"
+                  placeholder="Cédula"
                   value={newVoter.cedula}
                   onChange={(e) => setNewVoter({ ...newVoter, cedula: e.target.value })}
-                  className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className={inputCls}
                 />
                 <input
                   type="text"
@@ -851,7 +821,7 @@ export default function AdminPage({ onNavigate }) {
                   placeholder="Nombres"
                   value={newVoter.nombres}
                   onChange={(e) => setNewVoter({ ...newVoter, nombres: e.target.value })}
-                  className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className={inputCls}
                 />
                 <input
                   type="text"
@@ -859,12 +829,12 @@ export default function AdminPage({ onNavigate }) {
                   placeholder="Apellidos"
                   value={newVoter.apellidos}
                   onChange={(e) => setNewVoter({ ...newVoter, apellidos: e.target.value })}
-                  className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className={inputCls}
                 />
                 <select
                   value={newVoter.sede_id}
                   onChange={(e) => setNewVoter({ ...newVoter, sede_id: e.target.value })}
-                  className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className={inputCls}
                 >
                   {sedes.map((s) => (
                     <option key={s.id} value={s.id}>
@@ -875,15 +845,15 @@ export default function AdminPage({ onNavigate }) {
                 <input
                   type="text"
                   required
-                  placeholder="Clave inicial"
+                  placeholder="Clave"
                   value={newVoter.clave}
                   onChange={(e) => setNewVoter({ ...newVoter, clave: e.target.value })}
-                  className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+                  className={inputCls}
                 />
                 <button
                   type="submit"
                   disabled={busy}
-                  className="rounded-xl bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+                  className="rounded-[4px] bg-[#141413] px-4 py-2 text-xs font-medium text-[#F6F6F3]"
                 >
                   Agregar
                 </button>
@@ -891,67 +861,61 @@ export default function AdminPage({ onNavigate }) {
             </form>
           )}
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+          <div className="border border-[#E2E2DB] bg-white p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-base font-bold text-slate-900">
-                Control de Participación del Padrón (sin vínculo con preferencias de voto)
+              <h2 className="text-xs font-semibold uppercase tracking-[0.1em] text-[#141413]">
+                Padrón y Control de Participación
               </h2>
               <input
                 type="text"
                 value={searchPadron}
                 onChange={(e) => setSearchPadron(e.target.value)}
-                placeholder="Buscar por cédula, nombre o sede..."
-                className="w-64 rounded-xl border border-slate-300 px-3 py-1.5 text-sm"
+                placeholder="Filtrar por cédula, apellido o sede…"
+                className="w-64 rounded-[4px] border border-[#D4D3CA] bg-[#FAFAF8] px-3 py-1.5 text-xs"
               />
             </div>
 
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs sm:text-sm">
                 <thead>
-                  <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
-                    <th className="py-2 pr-2">Cédula</th>
-                    <th className="py-2 px-2">Estudiante</th>
-                    <th className="py-2 px-2">Sede / Mesa</th>
-                    <th className="py-2 px-2">Participación</th>
-                    <th className="py-2 pl-2 text-right">Habilitación</th>
+                  <tr className="border-b border-[#E2E2DB] font-mono-tabular text-[10px] uppercase tracking-[0.08em] text-[#66655D]">
+                    <th className="py-2 pr-2 font-medium">Cédula</th>
+                    <th className="py-2 px-2 font-medium">Estudiante</th>
+                    <th className="py-2 px-2 font-medium">Sede / Mesa</th>
+                    <th className="py-2 px-2 font-medium">Participación</th>
+                    <th className="py-2 pl-2 text-right font-medium">Estado</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[#EFEFE9]">
                   {padronFiltrado.map((v) => (
                     <tr key={v.id}>
-                      <td className="py-2 pr-2 font-mono text-xs">{v.cedula}</td>
-                      <td className="py-2 px-2 font-medium text-slate-900">
+                      <td className="font-mono-tabular py-2.5 pr-2 text-xs text-[#57564F]">
+                        {v.cedula}
+                      </td>
+                      <td className="py-2.5 px-2 font-medium text-[#141413]">
                         {v.apellidos}, {v.nombres}
                       </td>
-                      <td className="py-2 px-2 text-slate-600">
+                      <td className="py-2.5 px-2 text-xs text-[#57564F]">
                         {v.sede_nombre} · {v.mesa_nombre} ({v.rango_mesa})
                       </td>
-                      <td className="py-2 px-2">
+                      <td className="font-mono-tabular py-2.5 px-2 text-[11px]">
                         {v.ha_votado ? (
-                          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
-                            YA VOTÓ
-                          </span>
+                          <span className="text-[#15803D]">EMITIDO</span>
                         ) : (
-                          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
-                            PENDIENTE
-                          </span>
+                          <span className="text-[#66655D]">PENDIENTE</span>
                         )}
                       </td>
-                      <td className="py-2 pl-2 text-right">
+                      <td className="py-2.5 pl-2 text-right">
                         {isFullAdmin ? (
                           <button
                             type="button"
                             onClick={() => handleToggleHabilitado(v)}
-                            className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
-                              v.habilitado
-                                ? 'bg-blue-50 text-blue-700 hover:bg-blue-100'
-                                : 'bg-rose-50 text-rose-700 hover:bg-rose-100'
-                            }`}
+                            className="font-mono-tabular text-[11px] text-[#57564F] underline underline-offset-4 hover:text-[#141413]"
                           >
                             {v.habilitado ? 'Habilitado' : 'Inhabilitado'}
                           </button>
                         ) : (
-                          <span className="text-xs text-slate-500">
+                          <span className="font-mono-tabular text-[11px] text-[#66655D]">
                             {v.habilitado ? 'Habilitado' : 'Inhabilitado'}
                           </span>
                         )}
@@ -967,23 +931,24 @@ export default function AdminPage({ onNavigate }) {
 
       {/* TAB 5: AUDITORÍA */}
       {tab === 'auditoria' && isFullAdmin && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-bold text-slate-900">Bitácora de Auditoría Administrativa</h2>
-          <p className="mt-1 text-xs text-slate-500">
-            Registra únicamente eventos de configuración, apertura/cierre y simulación. Jamás
-            registra preferencias electorales de los votantes.
+        <div className="border border-[#E2E2DB] bg-white p-6">
+          <h2 className="text-xs font-semibold uppercase tracking-[0.1em] text-[#141413]">
+            Bitácora de Auditoría Administrativa
+          </h2>
+          <p className="mt-1 text-xs text-[#6B6A62]">
+            Registra únicamente eventos operativos. Jamás almacena preferencias de voto.
           </p>
-          <div className="mt-4 space-y-2">
+          <div className="mt-4 divide-y divide-[#EFEFE9] border-t border-[#EFEFE9]">
             {auditoria.map((ev) => (
               <div
                 key={ev.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-100 bg-slate-50 px-4 py-2.5 text-xs"
+                className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs"
               >
                 <div>
-                  <span className="font-bold text-slate-900">{ev.accion}</span>{' '}
-                  <span className="text-slate-600">— {ev.detalle}</span>
+                  <span className="font-mono-tabular font-semibold text-[#141413]">{ev.accion}</span>
+                  <span className="ml-2 text-[#57564F]">{ev.detalle}</span>
                 </div>
-                <span className="font-mono text-slate-500">
+                <span className="font-mono-tabular text-[11px] text-[#66655D]">
                   {ev.actor} · {ev.creado_en}
                 </span>
               </div>

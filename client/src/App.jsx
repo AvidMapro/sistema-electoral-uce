@@ -14,8 +14,8 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 text-sm font-medium text-slate-500">
-        Iniciando Sistema Electoral Universitario...
+      <div className="flex min-h-screen items-center justify-center bg-[#F6F6F3] font-mono-tabular text-xs uppercase tracking-widest text-[#66655D]">
+        Inicializando sistema electoral…
       </div>
     );
   }
@@ -24,10 +24,10 @@ export default function App() {
   const isVotante = user && user.role === 'VOTANTE';
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+    <div className="flex min-h-screen flex-col bg-[#F6F6F3] text-[#141413]">
       <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-7">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8">
         {activeTab === 'inicio' && <HomePage onNavigate={setActiveTab} />}
         {activeTab === 'candidatos' && <CandidatosPage onNavigate={setActiveTab} />}
         {activeTab === 'sedes' && <SedesMesasPage />}
@@ -38,9 +38,11 @@ export default function App() {
           (isAdmin ? <AdminPage onNavigate={setActiveTab} /> : <HomePage onNavigate={setActiveTab} />)}
       </main>
 
-      <footer className="no-print border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
-        Sistema Web de Presentación de Candidatos, Votación Secreta y Escrutinio Consolidado ·
-        Desarrollo de Sistemas de Información (UCE — Grupo #1)
+      <footer className="no-print border-t border-[#E2E2DB] bg-[#F6F6F3]">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-5 text-[11px] text-[#66655D] sm:px-8">
+          <span>Universidad Central del Ecuador · Desarrollo de Sistemas de Información</span>
+          <span className="font-mono-tabular">GRUPO #1 · QUITO &amp; EL VALLE · 8 MESAS</span>
+        </div>
       </footer>
     </div>
   );

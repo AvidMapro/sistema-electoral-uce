@@ -10,11 +10,12 @@ import {
 import { runEightMesaSimulation, ElectoralError } from '../services/votingService.js';
 import { seedDatabase } from '../db/seedData.js';
 
-function makeAvatarDataUri(nombres, apellidos, bgHex = '#2563eb') {
+function makeAvatarDataUri(nombres, apellidos, accentHex = '#1e3a8a') {
   const initials = `${(nombres || 'C').trim()[0] || 'C'}${(apellidos || 'E').trim()[0] || 'E'}`.toUpperCase();
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
-    <rect width="160" height="160" rx="80" fill="${bgHex}"/>
-    <text x="80" y="94" font-family="system-ui, sans-serif" font-size="54" font-weight="700" fill="#ffffff" text-anchor="middle">${initials}</text>
+    <rect width="160" height="160" fill="#F0F0EB"/>
+    <rect x="0" y="0" width="160" height="6" fill="${accentHex}"/>
+    <text x="80" y="96" font-family="Georgia, serif" font-size="56" font-weight="400" fill="#141413" text-anchor="middle">${initials}</text>
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }

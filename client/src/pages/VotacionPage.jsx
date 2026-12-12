@@ -1,16 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import {
-  Vote,
-  CheckCircle2,
-  ShieldCheck,
-  Printer,
-  ArrowLeft,
-  ArrowRight,
-  AlertTriangle,
-  CircleSlash,
-  Ban,
-  Sparkles,
-} from 'lucide-react';
+import { Check, Printer, ArrowLeft, ArrowRight } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -21,12 +10,11 @@ export default function VotacionPage() {
   const [loadError, setLoadError] = useState('');
   const [comprobante, setComprobante] = useState(null);
 
-  // Estado de la papeleta
-  const [step, setStep] = useState(1); // 1: Presidente, 2: Directores, 3: Confirmar
-  const [presTipo, setPresTipo] = useState('VALIDO'); // VALIDO | BLANCO | NULO
+  const [step, setStep] = useState(1);
+  const [presTipo, setPresTipo] = useState('VALIDO');
   const [presId, setPresId] = useState(null);
 
-  const [dirTipo, setDirTipo] = useState('VALIDO'); // VALIDO | BLANCO | NULO
+  const [dirTipo, setDirTipo] = useState('VALIDO');
   const [dirIds, setDirIds] = useState([]);
 
   const [submitError, setSubmitError] = useState('');
@@ -63,12 +51,8 @@ export default function VotacionPage() {
     const map = new Map();
     if (!oferta?.listas) return map;
     for (const l of oferta.listas) {
-      if (l.presidente) {
-        map.set(l.presidente.id, { ...l.presidente, lista: l });
-      }
-      for (const d of l.directores) {
-        map.set(d.id, { ...d, lista: l });
-      }
+      if (l.presidente) map.set(l.presidente.id, { ...l.presidente, lista: l });
+      for (const d of l.directores) map.set(d.id, { ...d, lista: l });
     }
     return map;
   }, [oferta]);
@@ -77,9 +61,7 @@ export default function VotacionPage() {
     const counts = {};
     for (const id of dirIds) {
       const c = allCandidatesMap.get(id);
-      if (c) {
-        counts[c.lista.numero] = (counts[c.lista.numero] || 0) + 1;
-      }
+      if (c) counts[c.lista.numero] = (counts[c.lista.numero] || 0) + 1;
     }
     return counts;
   }, [dirIds, allCandidatesMap]);
@@ -88,12 +70,10 @@ export default function VotacionPage() {
     setDirTipo('VALIDO');
     setSubmitError('');
     setDirIds((prev) => {
-      if (prev.includes(id)) {
-        return prev.filter((x) => x !== id);
-      }
+      if (prev.includes(id)) return prev.filter((x) => x !== id);
       if (prev.length >= cuposDirectores) {
         setSubmitError(
-          `Ya alcanzó el máximo de ${cuposDirectores} directores. Desmarque alguno antes de elegir otro.`
+          `Cuota completa (${cuposDirectores}/${cuposDirectores}). Desmarque un candidato antes de seleccionar otro.`
         );
         return prev;
       }
@@ -129,10 +109,7 @@ export default function VotacionPage() {
           candidatoIds: dirTipo === 'VALIDO' ? dirIds : [],
         },
       };
-      const res = await apiRequest('/votacion/emitir', {
-        method: 'POST',
-        body: payload,
-      });
+      const res = await apiRequest('/votacion/emitir', { method: 'POST', body: payload });
       setComprobante(res.comprobante);
       await Promise.all([refreshUser(), refreshProceso()]);
     } catch (err) {
@@ -144,83 +121,67 @@ export default function VotacionPage() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">
-        Preparando cabina de votación segura...
+      <div className="border-y border-[#E2E2DB] py-16 text-center font-mono-tabular text-xs uppercase tracking-widest text-[#66655D]">
+        Preparando papeleta electoral…
       </div>
     );
   }
 
-  // Comprobante de participación (si ya votó o acaba de emitir su voto)
+  // Official Swiss Paper Receipt
   if (comprobante) {
     return (
-      <div className="mx-auto max-w-2xl space-y-6">
-        <div className="rounded-3xl border-2 border-emerald-200 bg-white p-8 shadow-sm">
-          <div className="flex flex-col items-center text-center">
-            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-              <CheckCircle2 className="h-9 w-9" />
-            </div>
-            <span className="mt-4 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-emerald-800">
-              Participación Registrada · 1 Votante, 1 Voto
-            </span>
-            <h1 className="mt-2 text-2xl font-extrabold text-slate-900">
-              Comprobante de Participación Electoral
-            </h1>
-            <p className="mt-1 text-sm text-slate-600">{comprobante.proceso_nombre}</p>
-          </div>
-
-          <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-5">
-            <div className="text-center">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Código de Verificación de Participación
+      <div className="mx-auto max-w-xl">
+        <div className="border border-[#141413] bg-white p-8">
+          <div className="flex items-start justify-between border-b border-[#E2E2DB] pb-5">
+            <div>
+              <p className="font-mono-tabular text-[10px] uppercase tracking-[0.12em] text-[#15803D]">
+                Certificado de Participación · 1 Votante, 1 Voto
               </p>
-              <p className="mt-1 font-mono text-2xl font-black tracking-widest text-blue-800">
-                {comprobante.codigo_comprobante}
-              </p>
+              <h1 className="font-serif-editorial mt-1 text-3xl text-[#141413]">
+                Comprobante de Sufragio
+              </h1>
+              <p className="mt-1 text-xs text-[#6B6A62]">{comprobante.proceso_nombre}</p>
             </div>
-
-            <dl className="mt-5 grid gap-3 border-t border-slate-200 pt-4 text-sm sm:grid-cols-2">
-              <div>
-                <dt className="text-xs text-slate-500">Votante</dt>
-                <dd className="font-semibold text-slate-900">{comprobante.votante_nombre}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-slate-500">Cédula</dt>
-                <dd className="font-semibold text-slate-900">{comprobante.votante_cedula}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-slate-500">Sede Electoral</dt>
-                <dd className="font-semibold text-slate-900">{comprobante.sede_nombre}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-slate-500">Mesa Asignada</dt>
-                <dd className="font-semibold text-slate-900">
-                  {comprobante.mesa_nombre} (Apellidos {comprobante.rango_mesa})
-                </dd>
-              </div>
-              <div>
-                <dt className="text-xs text-slate-500">Fecha de Emisión</dt>
-                <dd className="font-semibold text-slate-900">{comprobante.emitido_fecha}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-slate-500">Estado</dt>
-                <dd className="font-semibold text-emerald-700">Voto emitido en urna anónima</dd>
-              </div>
-            </dl>
+            <span className="h-8 w-[3px] bg-[#9B1C1C]" aria-hidden="true" />
           </div>
 
-          <div className="mt-5 flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-xs text-blue-900">
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-blue-700" />
-            <p>{comprobante.aviso_secreto}</p>
+          <div className="my-6 border-y border-dashed border-[#C8C7BE] py-5 text-center">
+            <p className="font-mono-tabular text-[10px] uppercase tracking-[0.14em] text-[#66655D]">
+              Código de Verificación
+            </p>
+            <p className="font-mono-tabular mt-1.5 text-2xl font-semibold tracking-[0.14em] text-[#141413]">
+              {comprobante.codigo_comprobante}
+            </p>
           </div>
 
-          <div className="no-print mt-6 flex justify-center">
+          <dl className="divide-y divide-[#EFEFE9] text-[13px]">
+            {[
+              ['Votante', comprobante.votante_nombre],
+              ['Cédula', comprobante.votante_cedula],
+              ['Sede electoral', comprobante.sede_nombre],
+              ['Mesa asignada', `${comprobante.mesa_nombre} (${comprobante.rango_mesa})`],
+              ['Fecha de emisión', comprobante.emitido_fecha],
+              ['Estado en urna', 'Registrado en urna anónima'],
+            ].map(([k, v]) => (
+              <div key={k} className="flex justify-between gap-4 py-2.5">
+                <dt className="text-[#6B6A62]">{k}</dt>
+                <dd className="font-mono-tabular text-right font-medium text-[#141413]">{v}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <p className="mt-6 border-l-2 border-[#141413] bg-[#FAFAF8] px-4 py-3 text-xs leading-relaxed text-[#57564F]">
+            {comprobante.aviso_secreto}
+          </p>
+
+          <div className="no-print mt-6 flex justify-end">
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+              className="inline-flex items-center gap-2 rounded-[5px] bg-[#141413] px-4 py-2 text-xs font-medium text-[#F6F6F3] hover:bg-[#2A2A27]"
             >
-              <Printer className="h-4 w-4" />
-              Imprimir o Guardar PDF
+              <Printer className="h-3.5 w-3.5" />
+              Imprimir comprobante
             </button>
           </div>
         </div>
@@ -230,10 +191,11 @@ export default function VotacionPage() {
 
   if (loadError) {
     return (
-      <div className="mx-auto max-w-xl rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center">
-        <AlertTriangle className="mx-auto h-10 w-10 text-amber-600" />
-        <h2 className="mt-3 text-lg font-bold text-amber-950">Cabina No Disponible</h2>
-        <p className="mt-2 text-sm text-amber-800">{loadError}</p>
+      <div className="mx-auto max-w-xl border border-[#E2E2DB] bg-white p-8">
+        <p className="font-mono-tabular text-[10px] uppercase tracking-[0.1em] text-[#9B1C1C]">
+          Cabina no disponible
+        </p>
+        <p className="mt-2 text-sm text-[#57564F]">{loadError}</p>
       </div>
     );
   }
@@ -242,57 +204,62 @@ export default function VotacionPage() {
   const selectedDirs = dirIds.map((id) => allCandidatesMap.get(id)).filter(Boolean);
 
   return (
-    <div className="space-y-6">
-      {/* Encabezado de cabina y mesa asignada */}
-      <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-blue-200 bg-blue-50/70 p-4">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
-            Cabina de Votación Secreta
-          </p>
-          <h1 className="text-lg font-extrabold text-slate-900">
-            {user.sede_nombre} · {user.mesa_nombre} (Apellidos {user.rango_mesa})
-          </h1>
-        </div>
-        <div className="flex items-center gap-2">
-          {[
-            { num: 1, label: '1. Presidente' },
-            { num: 2, label: `2. Directores (${dirTipo === 'VALIDO' ? `${dirIds.length}/${cuposDirectores}` : dirTipo})` },
-            { num: 3, label: '3. Confirmar' },
-          ].map((s) => (
-            <div
-              key={s.num}
-              className={`rounded-xl px-3 py-1.5 text-xs font-bold ${
-                step === s.num
-                  ? 'bg-blue-700 text-white'
-                  : step > s.num
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-white text-slate-500 border border-slate-200'
-              }`}
-            >
-              {s.label}
-            </div>
-          ))}
+    <div className="space-y-8">
+      {/* Ballot Header Ledger */}
+      <div className="border-b border-[#141413] pb-5">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="font-mono-tabular text-[11px] uppercase tracking-[0.1em] text-[#66655D]">
+              Papeleta Digital Oficial · {user.sede_nombre} · {user.mesa_nombre} ({user.rango_mesa})
+            </p>
+            <h1 className="font-serif-editorial mt-1 text-4xl text-[#141413]">
+              {step === 1
+                ? 'Dignidad I — Presidente'
+                : step === 2
+                  ? 'Dignidad II — Directores (8 cupos)'
+                  : 'Revisión y Confirmación Final'}
+            </h1>
+          </div>
+
+          <div className="flex items-center gap-4 font-mono-tabular text-xs">
+            {[
+              { n: 1, label: '01 Presidente' },
+              {
+                n: 2,
+                label: `02 Directores (${dirTipo === 'VALIDO' ? `${dirIds.length}/${cuposDirectores}` : dirTipo})`,
+              },
+              { n: 3, label: '03 Confirmar' },
+            ].map((s) => (
+              <span
+                key={s.n}
+                className={`border-b-2 pb-1 ${
+                  step === s.n
+                    ? 'border-[#141413] font-semibold text-[#141413]'
+                    : step > s.n
+                      ? 'border-[#15803D] text-[#15803D]'
+                      : 'border-transparent text-[#66655D]'
+                }`}
+              >
+                {s.label}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
 
       {submitError && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+        <div className="border-l-2 border-[#9B1C1C] bg-[#FDF2F2] px-4 py-3 text-xs text-[#9B1C1C]">
           {submitError}
         </div>
       )}
 
-      {/* PASO 1: PRESIDENTE */}
+      {/* STEP 1: PRESIDENTE */}
       {step === 1 && (
-        <section className="space-y-5">
-          <div>
-            <h2 className="text-xl font-extrabold text-slate-900">
-              Paso 1: Elija 1 Candidato a Presidente
-            </h2>
-            <p className="text-sm text-slate-600">
-              Seleccione un único candidato presidencial de cualquiera de las listas, o marque Voto
-              en Blanco / Voto Nulo.
-            </p>
-          </div>
+        <section className="space-y-6">
+          <p className="text-sm text-[#57564F]">
+            Marque un único candidato presidencial de cualquiera de las listas, o seleccione Voto en
+            Blanco / Voto Nulo.
+          </p>
 
           <div className="grid gap-4 sm:grid-cols-2">
             {oferta.listas.map((lista) => {
@@ -308,173 +275,178 @@ export default function VotacionPage() {
                     setPresId(p.id);
                     setSubmitError('');
                   }}
-                  className={`flex items-center gap-4 rounded-2xl border-2 p-4 text-left transition ${
+                  style={{ borderLeft: `3px solid ${lista.color_hex}` }}
+                  className={`flex items-center gap-4 border p-4 text-left ${
                     selected
-                      ? 'border-blue-600 bg-blue-50/70 shadow-md ring-2 ring-blue-200'
-                      : 'border-slate-200 bg-white hover:border-slate-300'
+                      ? 'border-[#141413] bg-[#F0F0EA]'
+                      : 'border-[#E2E2DB] bg-white hover:border-[#78776E]'
                   }`}
                 >
                   <img
                     src={p.foto_url}
-                    alt={`${p.nombres} ${p.apellidos}`}
-                    className="h-16 w-16 shrink-0 rounded-2xl object-cover"
+                    alt={p.nombres}
+                    className="h-14 w-14 shrink-0 border border-[#E2E2DB]"
                   />
                   <div className="min-w-0 flex-1">
-                    <span
-                      className="inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white"
-                      style={{ backgroundColor: lista.color_hex }}
-                    >
-                      Lista {lista.numero} · {lista.siglas}
-                    </span>
-                    <h3 className="mt-1 text-base font-bold text-slate-900">
+                    <p className="font-mono-tabular text-[10px] uppercase tracking-[0.08em] text-[#6B6A62]">
+                      Lista {lista.numero} · {lista.siglas} · {p.codigo_referencia}
+                    </p>
+                    <p className="mt-0.5 text-[15px] font-semibold text-[#141413]">
                       {p.nombres} {p.apellidos}
-                    </h3>
-                    <p className="line-clamp-2 text-xs text-slate-600">{p.propuesta_clave}</p>
+                    </p>
+                    <p className="mt-0.5 line-clamp-2 text-xs text-[#57564F]">{p.propuesta_clave}</p>
                   </div>
-                  <div
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
+                  <span
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-[3px] border ${
                       selected
-                        ? 'border-blue-600 bg-blue-600 text-white'
-                        : 'border-slate-300 bg-white'
+                        ? 'border-[#141413] bg-[#141413] text-white'
+                        : 'border-[#C8C7BE] bg-white'
                     }`}
                   >
-                    {selected && <CheckCircle2 className="h-4 w-4" />}
-                  </div>
+                    {selected && <Check className="h-3.5 w-3.5" />}
+                  </span>
                 </button>
               );
             })}
           </div>
 
-          {/* Opciones especiales Presidente */}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => {
-                setPresTipo('BLANCO');
-                setPresId(null);
-              }}
-              className={`flex items-center gap-3 rounded-2xl border-2 p-4 text-left transition ${
-                presTipo === 'BLANCO'
-                  ? 'border-slate-900 bg-slate-100 ring-2 ring-slate-200'
-                  : 'border-slate-200 bg-white hover:border-slate-300'
-              }`}
-            >
-              <CircleSlash className="h-6 w-6 text-slate-600" />
-              <div>
-                <p className="font-bold text-slate-900">Voto en Blanco (Presidente)</p>
-                <p className="text-xs text-slate-600">No asignar preferencia presidencial</p>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setPresTipo('NULO');
-                setPresId(null);
-              }}
-              className={`flex items-center gap-3 rounded-2xl border-2 p-4 text-left transition ${
-                presTipo === 'NULO'
-                  ? 'border-rose-600 bg-rose-50 ring-2 ring-rose-200'
-                  : 'border-slate-200 bg-white hover:border-rose-200'
-              }`}
-            >
-              <Ban className="h-6 w-6 text-rose-600" />
-              <div>
-                <p className="font-bold text-slate-900">Voto Nulo (Presidente)</p>
-                <p className="text-xs text-slate-600">Anular expresamente esta dignidad</p>
-              </div>
-            </button>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              {
+                tipo: 'BLANCO',
+                title: 'Voto en Blanco — Presidente',
+                desc: 'No asignar preferencia en esta dignidad.',
+              },
+              {
+                tipo: 'NULO',
+                title: 'Voto Nulo — Presidente',
+                desc: 'Anular expresamente la dignidad presidencial.',
+              },
+            ].map((opt) => {
+              const active = presTipo === opt.tipo;
+              return (
+                <button
+                  key={opt.tipo}
+                  type="button"
+                  onClick={() => {
+                    setPresTipo(opt.tipo);
+                    setPresId(null);
+                  }}
+                  className={`flex items-center justify-between border p-4 text-left ${
+                    active
+                      ? 'border-[#141413] bg-[#F0F0EA]'
+                      : 'border-[#E2E2DB] bg-white hover:border-[#78776E]'
+                  }`}
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-[#141413]">{opt.title}</p>
+                    <p className="text-xs text-[#6B6A62]">{opt.desc}</p>
+                  </div>
+                  <span
+                    className={`flex h-5 w-5 items-center justify-center rounded-[3px] border ${
+                      active
+                        ? 'border-[#141413] bg-[#141413] text-white'
+                        : 'border-[#C8C7BE] bg-white'
+                    }`}
+                  >
+                    {active && <Check className="h-3.5 w-3.5" />}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="flex justify-end">
+          <div className="flex justify-end border-t border-[#E2E2DB] pt-5">
             <button
               type="button"
               disabled={!canProceedStep1}
               onClick={() => setStep(2)}
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-[5px] bg-[#141413] px-5 py-2.5 text-[13px] font-medium text-[#F6F6F3] hover:bg-[#2A2A27] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Continuar a Directores
-              <ArrowRight className="h-4 w-4" />
+              Siguiente: Directores
+              <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </section>
       )}
 
-      {/* PASO 2: DIRECTORES (8 CUPOS, VOTO CRUZADO) */}
+      {/* STEP 2: DIRECTORES (8 CUPOS, VOTO CRUZADO) */}
       {step === 2 && (
-        <section className="space-y-5">
-          <div className="sticky top-16 z-20 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-sm backdrop-blur">
+        <section className="space-y-6">
+          {/* Sticky precision counter strip */}
+          <div className="sticky top-[57px] z-20 flex flex-wrap items-center justify-between gap-3 border border-[#E2E2DB] bg-white/95 px-5 py-3.5 backdrop-blur-sm">
             <div>
-              <h2 className="text-lg font-extrabold text-slate-900">
-                Paso 2: Elija Exactamente {cuposDirectores} Directores (Voto Cruzado)
-              </h2>
-              <p className="text-xs text-slate-600">
-                Puede combinar candidatos de distintas listas hasta completar {cuposDirectores}{' '}
-                selecciones, o marcar Blanco / Nulo.
+              <p className="text-sm font-semibold text-[#141413]">
+                Seleccione exactamente {cuposDirectores} Directores (voto cruzado permitido)
+              </p>
+              <p className="text-xs text-[#6B6A62]">
+                Combine candidatos de distintas listas o marque Blanco / Nulo al final.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 font-mono-tabular text-xs">
               {dirTipo === 'VALIDO' ? (
                 <>
                   <span
-                    className={`rounded-xl px-3 py-1.5 text-sm font-extrabold ${
+                    className={`border px-2.5 py-1 font-semibold ${
                       dirIds.length === cuposDirectores
-                        ? 'bg-emerald-100 text-emerald-800'
-                        : 'bg-blue-100 text-blue-800'
+                        ? 'border-[#15803D] bg-[#F0FDF4] text-[#15803D]'
+                        : 'border-[#141413] bg-[#FAFAF8] text-[#141413]'
                     }`}
                   >
-                    {dirIds.length} / {cuposDirectores} seleccionados
+                    {dirIds.length} / {cuposDirectores}
                   </span>
                   {Object.entries(dirCountByLista).map(([num, count]) => (
                     <span
                       key={num}
-                      className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700"
+                      className="border border-[#E2E2DB] bg-[#FAFAF8] px-2 py-1 text-[11px] text-[#57564F]"
                     >
-                      Lista {num}: {count}
+                      L{num}:{count}
                     </span>
                   ))}
                   {dirIds.length > 0 && (
                     <button
                       type="button"
                       onClick={() => setDirIds([])}
-                      className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-100"
+                      className="border border-[#D4D3CA] px-2 py-1 text-[11px] text-[#57564F] hover:border-[#141413] hover:text-[#141413]"
                     >
                       Limpiar
                     </button>
                   )}
                 </>
               ) : (
-                <span className="rounded-xl bg-slate-900 px-3 py-1.5 text-sm font-bold text-white">
-                  Directores: Voto {dirTipo}
+                <span className="border border-[#141413] bg-[#141413] px-2.5 py-1 text-[#F6F6F3]">
+                  DIRECTORES: {dirTipo}
                 </span>
               )}
             </div>
           </div>
 
-          <div className="space-y-5">
+          <div className="space-y-6">
             {oferta.listas.map((lista) => (
               <div
                 key={lista.id}
-                className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+                className="border border-[#E2E2DB] bg-white"
+                style={{ borderTop: `3px solid ${lista.color_hex}` }}
               >
-                <div
-                  className="flex flex-wrap items-center justify-between gap-2 px-5 py-3 text-white"
-                  style={{ backgroundColor: lista.color_hex }}
-                >
-                  <span className="text-sm font-extrabold">
-                    Lista {lista.numero} — {lista.nombre} ({lista.siglas})
-                  </span>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E2E2DB] px-5 py-3">
+                  <div className="flex items-center gap-2">
+                    <span className="font-mono-tabular text-xs font-semibold text-[#141413]">
+                      LISTA {String(lista.numero).padStart(2, '0')}
+                    </span>
+                    <span className="text-xs text-[#6B6A62]">
+                      — {lista.nombre} ({lista.siglas})
+                    </span>
+                  </div>
                   <button
                     type="button"
                     onClick={() => selectFullListDirectors(lista)}
-                    className="inline-flex items-center gap-1 rounded-lg bg-white/20 px-3 py-1 text-xs font-bold text-white hover:bg-white/30"
+                    className="font-mono-tabular text-[11px] text-[#57564F] underline underline-offset-4 hover:text-[#141413]"
                   >
-                    <Sparkles className="h-3.5 w-3.5" />
-                    Seleccionar los {lista.directores.length} de esta lista
+                    Marcar los {lista.directores.length} de esta lista
                   </button>
                 </div>
 
-                <div className="grid gap-2.5 p-4 sm:grid-cols-2 lg:grid-cols-4">
+                <div className="grid divide-y divide-[#EFEFE9] sm:grid-cols-2 sm:divide-x lg:grid-cols-4">
                   {lista.directores.map((dir) => {
                     const selected = dirTipo === 'VALIDO' && dirIds.includes(dir.id);
                     return (
@@ -482,34 +454,27 @@ export default function VotacionPage() {
                         key={dir.id}
                         type="button"
                         onClick={() => toggleDirector(dir.id)}
-                        className={`flex items-center gap-3 rounded-xl border-2 p-3 text-left transition ${
-                          selected
-                            ? 'border-blue-600 bg-blue-50 shadow-sm'
-                            : 'border-slate-200 bg-slate-50/50 hover:border-slate-300 hover:bg-white'
+                        className={`flex items-center justify-between gap-3 p-3.5 text-left ${
+                          selected ? 'bg-[#F0F0EA]' : 'bg-white hover:bg-[#FAFAF8]'
                         }`}
                       >
-                        <img
-                          src={dir.foto_url}
-                          alt={`${dir.nombres} ${dir.apellidos}`}
-                          className="h-10 w-10 shrink-0 rounded-lg object-cover"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-[11px] font-bold text-slate-500">
+                        <div className="min-w-0">
+                          <p className="font-mono-tabular text-[10px] text-[#66655D]">
                             {dir.codigo_referencia}
                           </p>
-                          <p className="truncate text-sm font-bold text-slate-900">
+                          <p className="truncate text-[13px] font-medium text-[#141413]">
                             {dir.nombres} {dir.apellidos}
                           </p>
                         </div>
-                        <div
-                          className={`flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 ${
+                        <span
+                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-[2px] border ${
                             selected
-                              ? 'border-blue-600 bg-blue-600 text-white'
-                              : 'border-slate-300 bg-white'
+                              ? 'border-[#141413] bg-[#141413] text-white'
+                              : 'border-[#C8C7BE] bg-white'
                           }`}
                         >
-                          {selected && <CheckCircle2 className="h-3.5 w-3.5" />}
-                        </div>
+                          {selected && <Check className="h-3 w-3" />}
+                        </span>
                       </button>
                     );
                   })}
@@ -518,166 +483,160 @@ export default function VotacionPage() {
             ))}
           </div>
 
-          {/* Blanco y Nulo para Directores */}
-          <div className="grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              onClick={() => {
-                setDirTipo('BLANCO');
-                setDirIds([]);
-                setSubmitError('');
-              }}
-              className={`flex items-center gap-3 rounded-2xl border-2 p-4 text-left transition ${
-                dirTipo === 'BLANCO'
-                  ? 'border-slate-900 bg-slate-100 ring-2 ring-slate-200'
-                  : 'border-slate-200 bg-white hover:border-slate-300'
-              }`}
-            >
-              <CircleSlash className="h-6 w-6 text-slate-600" />
-              <div>
-                <p className="font-bold text-slate-900">Voto en Blanco (Directores)</p>
-                <p className="text-xs text-slate-600">Dejar en blanco la dignidad de Directores</p>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setDirTipo('NULO');
-                setDirIds([]);
-                setSubmitError('');
-              }}
-              className={`flex items-center gap-3 rounded-2xl border-2 p-4 text-left transition ${
-                dirTipo === 'NULO'
-                  ? 'border-rose-600 bg-rose-50 ring-2 ring-rose-200'
-                  : 'border-slate-200 bg-white hover:border-rose-200'
-              }`}
-            >
-              <Ban className="h-6 w-6 text-rose-600" />
-              <div>
-                <p className="font-bold text-slate-900">Voto Nulo (Directores)</p>
-                <p className="text-xs text-slate-600">Anular expresamente la dignidad de Directores</p>
-              </div>
-            </button>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              {
+                tipo: 'BLANCO',
+                title: 'Voto en Blanco — Directores',
+                desc: 'No asignar preferencia en los 8 escaños.',
+              },
+              {
+                tipo: 'NULO',
+                title: 'Voto Nulo — Directores',
+                desc: 'Anular expresamente la dignidad de Directores.',
+              },
+            ].map((opt) => {
+              const active = dirTipo === opt.tipo;
+              return (
+                <button
+                  key={opt.tipo}
+                  type="button"
+                  onClick={() => {
+                    setDirTipo(opt.tipo);
+                    setDirIds([]);
+                    setSubmitError('');
+                  }}
+                  className={`flex items-center justify-between border p-4 text-left ${
+                    active
+                      ? 'border-[#141413] bg-[#F0F0EA]'
+                      : 'border-[#E2E2DB] bg-white hover:border-[#78776E]'
+                  }`}
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-[#141413]">{opt.title}</p>
+                    <p className="text-xs text-[#6B6A62]">{opt.desc}</p>
+                  </div>
+                  <span
+                    className={`flex h-5 w-5 items-center justify-center rounded-[3px] border ${
+                      active
+                        ? 'border-[#141413] bg-[#141413] text-white'
+                        : 'border-[#C8C7BE] bg-white'
+                    }`}
+                  >
+                    {active && <Check className="h-3.5 w-3.5" />}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="flex items-center justify-between pt-2">
+          <div className="flex items-center justify-between border-t border-[#E2E2DB] pt-5">
             <button
               type="button"
               onClick={() => setStep(1)}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-2 rounded-[5px] border border-[#D4D3CA] bg-white px-4 py-2.5 text-[13px] font-medium text-[#141413] hover:border-[#141413]"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-3.5 w-3.5" />
               Volver a Presidente
             </button>
             <button
               type="button"
               disabled={!canProceedStep2}
               onClick={() => setStep(3)}
-              className="inline-flex items-center gap-2 rounded-xl bg-blue-700 px-6 py-3 text-sm font-semibold text-white hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-[5px] bg-[#141413] px-5 py-2.5 text-[13px] font-medium text-[#F6F6F3] hover:bg-[#2A2A27] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              Revisar y Confirmar Voto
-              <ArrowRight className="h-4 w-4" />
+              Revisar y confirmar
+              <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </section>
       )}
 
-      {/* PASO 3: CONFIRMACIÓN */}
+      {/* STEP 3: CONFIRMATION */}
       {step === 3 && (
-        <section className="mx-auto max-w-3xl space-y-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <div>
-            <h2 className="text-2xl font-extrabold text-slate-900">
-              Paso 3: Confirme su Papeleta Electoral
+        <section className="mx-auto max-w-2xl border border-[#141413] bg-white p-7 space-y-6">
+          <div className="border-b border-[#E2E2DB] pb-4">
+            <p className="font-mono-tabular text-[10px] uppercase tracking-[0.12em] text-[#66655D]">
+              Verificación previa a la emisión definitiva
+            </p>
+            <h2 className="font-serif-editorial mt-1 text-3xl text-[#141413]">
+              Resumen de Papeleta
             </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Verifique cuidadosamente su selección antes de emitir el voto. Una vez confirmado, el
-              registro es <strong>definitivo, anónimo e irreversible</strong>.
-            </p>
           </div>
 
-          {/* Resumen Presidente */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Dignidad: Presidente
-            </p>
-            {presTipo === 'VALIDO' && selectedPres ? (
-              <div className="mt-2 flex items-center gap-3">
-                <img
-                  src={selectedPres.foto_url}
-                  alt={selectedPres.nombres}
-                  className="h-12 w-12 rounded-xl"
-                />
-                <div>
-                  <p className="font-bold text-slate-900">
+          <div className="space-y-5">
+            <div>
+              <p className="font-mono-tabular text-[10px] uppercase tracking-[0.1em] text-[#66655D]">
+                01 · Presidente
+              </p>
+              {presTipo === 'VALIDO' && selectedPres ? (
+                <div className="mt-2 flex items-center justify-between border border-[#E2E2DB] bg-[#FAFAF8] px-4 py-3">
+                  <span className="font-semibold text-[#141413]">
                     {selectedPres.nombres} {selectedPres.apellidos}
-                  </p>
-                  <p className="text-xs text-slate-600">
-                    Lista {selectedPres.lista.numero} — {selectedPres.lista.nombre}
-                  </p>
+                  </span>
+                  <span className="font-mono-tabular text-xs text-[#57564F]">
+                    Lista {selectedPres.lista.numero} ({selectedPres.lista.siglas})
+                  </span>
                 </div>
-              </div>
-            ) : (
-              <p className="mt-2 text-base font-bold text-slate-900">Voto {presTipo}</p>
-            )}
+              ) : (
+                <p className="mt-2 border border-[#E2E2DB] bg-[#FAFAF8] px-4 py-3 font-mono-tabular text-sm font-medium text-[#141413]">
+                  VOTO {presTipo}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <p className="font-mono-tabular text-[10px] uppercase tracking-[0.1em] text-[#66655D]">
+                02 · Directores ({dirTipo === 'VALIDO' ? `${selectedDirs.length} cupos` : dirTipo})
+              </p>
+              {dirTipo === 'VALIDO' ? (
+                <ol className="mt-2 divide-y divide-[#EFEFE9] border border-[#E2E2DB] bg-[#FAFAF8] text-sm">
+                  {selectedDirs.map((d, idx) => (
+                    <li key={d.id} className="flex items-center justify-between px-4 py-2">
+                      <span>
+                        <span className="font-mono-tabular mr-2.5 text-xs text-[#66655D]">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span className="font-medium text-[#141413]">
+                          {d.nombres} {d.apellidos}
+                        </span>
+                      </span>
+                      <span className="font-mono-tabular text-xs text-[#57564F]">
+                        L{d.lista.numero} · {d.codigo_referencia}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              ) : (
+                <p className="mt-2 border border-[#E2E2DB] bg-[#FAFAF8] px-4 py-3 font-mono-tabular text-sm font-medium text-[#141413]">
+                  VOTO {dirTipo}
+                </p>
+              )}
+            </div>
           </div>
 
-          {/* Resumen Directores */}
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Dignidad: Directores ({dirTipo === 'VALIDO' ? `${selectedDirs.length} seleccionados` : dirTipo})
-            </p>
-            {dirTipo === 'VALIDO' ? (
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                {selectedDirs.map((d, idx) => (
-                  <div
-                    key={d.id}
-                    className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm"
-                  >
-                    <span className="font-semibold text-slate-900">
-                      {idx + 1}. {d.nombres} {d.apellidos}
-                    </span>
-                    <span
-                      className="rounded px-2 py-0.5 text-[11px] font-bold text-white"
-                      style={{ backgroundColor: d.lista.color_hex }}
-                    >
-                      L{d.lista.numero} · {d.codigo_referencia}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <p className="mt-2 text-base font-bold text-slate-900">Voto {dirTipo}</p>
-            )}
-          </div>
+          <p className="border-l-2 border-[#141413] bg-[#FAFAF8] px-4 py-3 text-xs leading-relaxed text-[#57564F]">
+            Al confirmar, el voto se depositará en la urna anónima sin vínculo con su cédula y su
+            participación quedará registrada de manera irreversible.
+          </p>
 
-          <div className="flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900">
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
-            <p>
-              <strong>Garantía de Voto Secreto:</strong> Su elección se almacenará en la urna
-              digital sin asociar su cédula ni su nombre. En la misma transacción se marcará su
-              participación y se generará su comprobante.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
             <button
               type="button"
               onClick={() => setStep(2)}
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center gap-2 rounded-[5px] border border-[#D4D3CA] bg-white px-4 py-2.5 text-[13px] font-medium text-[#141413] hover:border-[#141413]"
             >
-              <ArrowLeft className="h-4 w-4" />
-              Modificar Selección
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Modificar
             </button>
             <button
               type="button"
               onClick={handleConfirmVote}
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60"
+              className="rounded-[5px] bg-[#141413] px-6 py-2.5 text-[13px] font-medium text-[#F6F6F3] hover:bg-[#2A2A27] disabled:opacity-50"
             >
-              <Vote className="h-4 w-4" />
-              {submitting ? 'Registrando voto secreto...' : 'Confirmar y Emitir Voto Definitivo'}
+              {submitting ? 'Registrando voto secreto…' : 'Confirmar y emitir voto definitivo'}
             </button>
           </div>
         </section>

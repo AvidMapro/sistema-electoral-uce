@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { Lock, Users, CheckCircle2, FileText, Ban, CircleSlash } from 'lucide-react';
 import { apiRequest } from '../api/client.js';
 
 export default function CandidatosPage({ onNavigate }) {
@@ -20,26 +19,28 @@ export default function CandidatosPage({ onNavigate }) {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-12 text-center text-sm text-slate-500">
-        Cargando presentación de listas y candidatos...
+      <div className="border-y border-[#E2E2DB] py-16 text-center font-mono-tabular text-xs uppercase tracking-widest text-[#66655D]">
+        Cargando catálogo de candidaturas…
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="mx-auto max-w-2xl rounded-2xl border border-amber-200 bg-amber-50 p-8 text-center">
-        <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
-          <Lock className="h-6 w-6" />
-        </div>
-        <h2 className="text-lg font-bold text-amber-950">Presentación No Disponible</h2>
-        <p className="mt-2 text-sm text-amber-800">{error}</p>
+      <div className="mx-auto max-w-xl rounded-[6px] border border-[#E2E2DB] bg-white p-8">
+        <p className="font-mono-tabular text-[11px] uppercase tracking-[0.1em] text-[#9B1C1C]">
+          Acceso restringido por horario
+        </p>
+        <h2 className="font-serif-editorial mt-2 text-3xl text-[#141413]">
+          Presentación no disponible
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-[#57564F]">{error}</p>
         <button
           type="button"
           onClick={() => onNavigate('resultados')}
-          className="mt-5 rounded-xl bg-amber-700 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-800"
+          className="mt-6 rounded-[5px] bg-[#141413] px-4 py-2 text-xs font-medium text-[#F6F6F3] hover:bg-[#2A2A27]"
         >
-          Ir a Resultados
+          Consultar escrutinio oficial
         </button>
       </div>
     );
@@ -51,210 +52,216 @@ export default function CandidatosPage({ onNavigate }) {
       : data.listas.filter((l) => String(l.numero) === String(selectedLista));
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="space-y-10">
+      {/* Page Masthead + Hairline Segmented Filters */}
+      <div className="flex flex-col justify-between gap-6 border-b border-[#E2E2DB] pb-6 md:flex-row md:items-end">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
-            Presentación de Listas y Candidatos
+          <p className="font-mono-tabular text-[11px] uppercase tracking-[0.1em] text-[#66655D]">
+            Oferta Electoral Vigente · {data.listas.length} Listas
+          </p>
+          <h1 className="font-serif-editorial mt-1 text-4xl text-[#141413]">
+            Candidaturas y Propuestas
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Revise los perfiles y propuestas antes de votar. Recuerde que puede combinar{' '}
-            <strong>1 Presidente</strong> y <strong>8 Directores</strong> de diferentes listas (voto
-            cruzado).
+          <p className="mt-2 max-w-2xl text-sm text-[#57564F]">
+            Cada lista postula 1 Presidente y 8 Directores. Durante la votación podrá combinar
+            candidatos de diferentes listas (voto cruzado).
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          <select
-            value={selectedLista}
-            onChange={(e) => setSelectedLista(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700"
-          >
-            <option value="TODAS">Todas las listas ({data.listas.length})</option>
+        <div className="flex flex-wrap items-center gap-2">
+          {/* Segmented list tabs */}
+          <div className="inline-flex rounded-[5px] border border-[#E2E2DB] bg-white p-0.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setSelectedLista('TODAS')}
+              className={`rounded-[4px] px-2.5 py-1.5 font-medium ${
+                selectedLista === 'TODAS'
+                  ? 'bg-[#141413] text-[#F6F6F3]'
+                  : 'text-[#57564F] hover:text-[#141413]'
+              }`}
+            >
+              Todas
+            </button>
             {data.listas.map((l) => (
-              <option key={l.id} value={l.numero}>
-                Lista {l.numero} — {l.nombre}
-              </option>
+              <button
+                key={l.id}
+                type="button"
+                onClick={() => setSelectedLista(String(l.numero))}
+                className={`rounded-[4px] px-2.5 py-1.5 font-mono-tabular font-medium ${
+                  selectedLista === String(l.numero)
+                    ? 'bg-[#141413] text-[#F6F6F3]'
+                    : 'text-[#57564F] hover:text-[#141413]'
+                }`}
+              >
+                L{l.numero}
+              </button>
             ))}
-          </select>
+          </div>
 
-          <select
-            value={dignidadFilter}
-            onChange={(e) => setDignidadFilter(e.target.value)}
-            className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700"
-          >
-            <option value="TODAS">Presidente y Directores</option>
-            <option value="PRESIDENTE">Solo Presidentes</option>
-            <option value="DIRECTOR">Solo Directores</option>
-          </select>
+          <div className="inline-flex rounded-[5px] border border-[#E2E2DB] bg-white p-0.5 text-xs">
+            {[
+              { id: 'TODAS', label: 'Todo' },
+              { id: 'PRESIDENTE', label: 'Presidente' },
+              { id: 'DIRECTOR', label: 'Directores' },
+            ].map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => setDignidadFilter(d.id)}
+                className={`rounded-[4px] px-2.5 py-1.5 font-medium ${
+                  dignidadFilter === d.id
+                    ? 'bg-[#141413] text-[#F6F6F3]'
+                    : 'text-[#57564F] hover:text-[#141413]'
+                }`}
+              >
+                {d.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* Listas */}
-      <div className="space-y-8">
+      {/* Editorial List Ledgers */}
+      <div className="space-y-10">
         {listasFiltradas.map((lista) => (
-          <section
+          <article
             key={lista.id}
-            className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+            className="border border-[#E2E2DB] bg-white"
+            style={{ borderTop: `3px solid ${lista.color_hex}` }}
           >
-            {/* Header de Lista */}
-            <div
-              className="flex flex-wrap items-center justify-between gap-4 px-6 py-5 text-white"
-              style={{
-                background: `linear-gradient(135deg, ${lista.color_hex}, #0f172a)`,
-              }}
-            >
-              <div className="flex items-center gap-4">
-                <div className="flex h-14 w-14 flex-col items-center justify-center rounded-2xl bg-white/15 backdrop-blur">
-                  <span className="text-[10px] uppercase tracking-wider text-white/80">Lista</span>
-                  <span className="text-2xl font-black leading-none">{lista.numero}</span>
-                </div>
+            {/* Header Row */}
+            <div className="grid gap-6 border-b border-[#E2E2DB] p-6 lg:grid-cols-12">
+              <div className="flex items-start gap-5 lg:col-span-6">
+                <span className="font-serif-editorial text-5xl leading-none text-[#141413]">
+                  {String(lista.numero).padStart(2, '0')}
+                </span>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-xl font-extrabold">{lista.nombre}</h2>
-                    {lista.siglas && (
-                      <span className="rounded-full bg-white/20 px-2.5 py-0.5 text-xs font-bold">
-                        {lista.siglas}
-                      </span>
-                    )}
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: lista.color_hex }}
+                    />
+                    <span className="font-mono-tabular text-[11px] font-medium uppercase tracking-[0.08em] text-[#57564F]">
+                      Lista {lista.numero} · {lista.siglas}
+                    </span>
                   </div>
-                  <p className="mt-1 text-sm text-white/85">{lista.eslogan}</p>
+                  <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#141413]">
+                    {lista.nombre}
+                  </h2>
+                  <p className="mt-1 text-sm text-[#57564F]">{lista.eslogan}</p>
                 </div>
               </div>
-              <div className="rounded-xl bg-white/15 px-3 py-1.5 text-xs font-semibold">
-                1 Presidente · {lista.directores.length} Directores
+
+              {/* Proposals concise list */}
+              <div className="lg:col-span-6 lg:border-l lg:border-[#EFEFE9] lg:pl-6">
+                <p className="font-mono-tabular text-[10px] uppercase tracking-[0.1em] text-[#66655D]">
+                  Ejes del plan de trabajo
+                </p>
+                <ul className="mt-2 space-y-1.5 text-[13px] text-[#3E3D37]">
+                  {(lista.propuestas || []).map((prop, idx) => (
+                    <li key={idx} className="flex gap-2.5">
+                      <span className="font-mono-tabular text-[11px] text-[#66655D]">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <span>{prop}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
 
-            <div className="p-6 space-y-6">
-              {/* Propuestas de la Lista */}
-              {lista.propuestas?.length > 0 && (
-                <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600">
-                    <FileText className="h-4 w-4 text-blue-600" />
-                    Plan de Trabajo y Propuestas de la Lista {lista.numero}
-                  </h3>
-                  <ul className="mt-2.5 grid gap-2 sm:grid-cols-2">
-                    {lista.propuestas.map((prop, idx) => (
-                      <li key={idx} className="flex items-start gap-2 text-sm text-slate-700">
-                        <CheckCircle2
-                          className="mt-0.5 h-4 w-4 shrink-0"
-                          style={{ color: lista.color_hex }}
-                        />
-                        <span>{prop}</span>
-                      </li>
-                    ))}
-                  </ul>
+            {/* Presidente Spotlight */}
+            {(dignidadFilter === 'TODAS' || dignidadFilter === 'PRESIDENTE') && lista.presidente && (
+              <div className="border-b border-[#E2E2DB] bg-[#FAFAF8] p-6">
+                <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                  <img
+                    src={lista.presidente.foto_url}
+                    alt={`${lista.presidente.nombres} ${lista.presidente.apellidos}`}
+                    className="h-16 w-16 shrink-0 border border-[#E2E2DB] object-cover"
+                  />
+                  <div className="flex-1">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="font-mono-tabular text-[10px] uppercase tracking-[0.1em] text-[#66655D]">
+                        Candidato a Presidente
+                      </span>
+                      <span className="font-mono-tabular border border-[#E2E2DB] bg-white px-1.5 py-0.5 text-[10px] text-[#57564F]">
+                        REF · {lista.presidente.codigo_referencia}
+                      </span>
+                    </div>
+                    <h3 className="mt-1 text-lg font-semibold text-[#141413]">
+                      {lista.presidente.nombres} {lista.presidente.apellidos}
+                    </h3>
+                    <p className="mt-0.5 text-[13px] text-[#57564F]">{lista.presidente.biografia}</p>
+                    <p className="mt-1.5 text-[13px] font-medium text-[#141413]">
+                      Propuesta central: {lista.presidente.propuesta_clave}
+                    </p>
+                  </div>
                 </div>
-              )}
+              </div>
+            )}
 
-              {/* Presidente */}
-              {(dignidadFilter === 'TODAS' || dignidadFilter === 'PRESIDENTE') && lista.presidente && (
-                <div>
-                  <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    Candidato a Presidente
-                  </h3>
-                  <div className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
-                    <img
-                      src={lista.presidente.foto_url}
-                      alt={`${lista.presidente.nombres} ${lista.presidente.apellidos}`}
-                      className="h-20 w-20 shrink-0 rounded-2xl object-cover shadow-sm"
-                    />
-                    <div className="flex-1 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h4 className="text-lg font-bold text-slate-900">
-                          {lista.presidente.nombres} {lista.presidente.apellidos}
-                        </h4>
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
-                          Ref. {lista.presidente.codigo_referencia}
-                        </span>
+            {/* Directores Architectural Grid */}
+            {(dignidadFilter === 'TODAS' || dignidadFilter === 'DIRECTOR') && (
+              <div>
+                <div className="flex items-center justify-between border-b border-[#EFEFE9] px-6 py-3">
+                  <span className="font-mono-tabular text-[10px] uppercase tracking-[0.1em] text-[#66655D]">
+                    Nómina de Directores ({lista.directores.length})
+                  </span>
+                  <span className="font-mono-tabular text-[10px] text-[#66655D]">
+                    SELECCIONABLES EN VOTO CRUZADO
+                  </span>
+                </div>
+                <div className="grid divide-y divide-[#EFEFE9] sm:grid-cols-2 sm:divide-x lg:grid-cols-4">
+                  {lista.directores.map((dir) => (
+                    <div key={dir.id} className="p-4">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={dir.foto_url}
+                          alt={`${dir.nombres} ${dir.apellidos}`}
+                          className="h-10 w-10 shrink-0 border border-[#E2E2DB]"
+                        />
+                        <div className="min-w-0">
+                          <p className="font-mono-tabular text-[10px] font-medium text-[#66655D]">
+                            {dir.codigo_referencia} · DIR {String(dir.orden).padStart(2, '0')}
+                          </p>
+                          <p className="truncate text-[13.5px] font-semibold text-[#141413]">
+                            {dir.nombres} {dir.apellidos}
+                          </p>
+                        </div>
                       </div>
-                      <p className="text-sm text-slate-600">{lista.presidente.biografia}</p>
-                      <p className="text-sm font-medium text-blue-800">
-                        Propuesta clave: {lista.presidente.propuesta_clave}
+                      <p className="mt-2.5 text-xs leading-relaxed text-[#57564F]">
+                        {dir.propuesta_clave}
                       </p>
                     </div>
-                  </div>
+                  ))}
                 </div>
-              )}
-
-              {/* Directores */}
-              {(dignidadFilter === 'TODAS' || dignidadFilter === 'DIRECTOR') && (
-                <div>
-                  <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
-                    <Users className="h-4 w-4" />
-                    Candidatos a Directores ({lista.directores.length})
-                  </h3>
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    {lista.directores.map((dir) => (
-                      <div
-                        key={dir.id}
-                        className="flex flex-col rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 transition hover:border-slate-300 hover:bg-white"
-                      >
-                        <div className="flex items-center gap-3">
-                          <img
-                            src={dir.foto_url}
-                            alt={`${dir.nombres} ${dir.apellidos}`}
-                            className="h-12 w-12 shrink-0 rounded-xl object-cover"
-                          />
-                          <div className="min-w-0">
-                            <span
-                              className="inline-block rounded px-1.5 py-0.5 text-[10px] font-bold text-white"
-                              style={{ backgroundColor: lista.color_hex }}
-                            >
-                              {dir.codigo_referencia} · Dir. {dir.orden}
-                            </span>
-                            <p className="truncate text-sm font-bold text-slate-900">
-                              {dir.nombres} {dir.apellidos}
-                            </p>
-                          </div>
-                        </div>
-                        <p className="mt-2.5 text-xs leading-relaxed text-slate-600">
-                          {dir.propuesta_clave}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </section>
+              </div>
+            )}
+          </article>
         ))}
       </div>
 
-      {/* Opciones Especiales: Voto en Blanco y Voto Nulo */}
-      <section className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-slate-300 bg-white p-5 shadow-sm">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-700">
-              <CircleSlash className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="font-bold text-slate-900">Opción: Voto en Blanco</h3>
-              <p className="text-xs text-slate-500">Disponible de forma independiente por dignidad</p>
-            </div>
-          </div>
-          <p className="mt-3 text-sm text-slate-600">
-            El votante puede ejercer su derecho sin asignar preferencia en la dignidad de{' '}
-            <strong>Presidente</strong>, en la dignidad de <strong>Directores</strong>, o en ambas.
-            Se contabiliza por separado en el escrutinio de cada mesa y sede.
+      {/* Special Ballot Options Ledger */}
+      <section className="grid divide-y divide-[#E2E2DB] border border-[#E2E2DB] bg-white md:grid-cols-2 md:divide-x md:divide-y-0">
+        <div className="p-6">
+          <p className="font-mono-tabular text-[10px] uppercase tracking-[0.1em] text-[#66655D]">
+            Opción reglamentaria · 01
+          </p>
+          <h3 className="mt-1 text-base font-semibold text-[#141413]">Voto en Blanco</h3>
+          <p className="mt-2 text-[13px] leading-relaxed text-[#57564F]">
+            Permite registrar participación sin asignar preferencia en la dignidad de Presidente, en
+            la de Directores o en ambas. Se contabiliza en rubro separado dentro del acta de cada
+            mesa.
           </p>
         </div>
-
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/40 p-5 shadow-sm">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-rose-100 text-rose-700">
-              <Ban className="h-5 w-5" />
-            </div>
-            <div>
-              <h3 className="font-bold text-slate-900">Opción: Voto Nulo</h3>
-              <p className="text-xs text-slate-500">Anulación explícita o por incumplir reglas</p>
-            </div>
-          </div>
-          <p className="mt-3 text-sm text-slate-600">
-            El votante puede marcar expresamente <strong>Voto Nulo</strong> en cualquiera de las
-            dignidades. Según las reglas electorales, seleccionar más de un Presidente o exceder los
-            8 Directores no es válido y se contabiliza separado de los votos válidos.
+        <div className="p-6">
+          <p className="font-mono-tabular text-[10px] uppercase tracking-[0.1em] text-[#9B1C1C]">
+            Opción reglamentaria · 02
+          </p>
+          <h3 className="mt-1 text-base font-semibold text-[#141413]">Voto Nulo</h3>
+          <p className="mt-2 text-[13px] leading-relaxed text-[#57564F]">
+            Disponible de forma expresa por dignidad. Seleccionar más de un Presidente o incumplir
+            la cuota de 8 Directores distintos invalida la selección correspondiente.
           </p>
         </div>
       </section>

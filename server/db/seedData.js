@@ -1,16 +1,11 @@
 import bcrypt from 'bcryptjs';
 import { findMesaForApellido } from '../services/alphabetService.js';
 
-function makeAvatarDataUri(initials, bgHex) {
+function makeAvatarDataUri(initials, accentHex) {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
-    <defs>
-      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="${bgHex}"/>
-        <stop offset="100%" stop-color="#0f172a"/>
-      </linearGradient>
-    </defs>
-    <rect width="160" height="160" rx="80" fill="url(#g)"/>
-    <text x="80" y="94" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="54" font-weight="700" fill="#ffffff" text-anchor="middle">${initials}</text>
+    <rect width="160" height="160" fill="#F0F0EB"/>
+    <rect x="0" y="0" width="160" height="6" fill="${accentHex}"/>
+    <text x="80" y="96" font-family="Georgia, serif" font-size="56" font-weight="400" fill="#141413" text-anchor="middle">${initials}</text>
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
@@ -27,7 +22,7 @@ export const LISTAS_DEMO = [
     nombre: 'Movimiento Innovación Académica',
     siglas: 'MIA',
     eslogan: 'Tecnología abierta, excelencia académica y transparencia estudiantil.',
-    color_hex: '#2563eb',
+    color_hex: '#1e3a8a',
     propuestas: [
       'Modernización de laboratorios de cómputo con acceso extendido hasta las 21h00.',
       'Plataforma de tutorías pares gratuitas para materias críticas de los primeros semestres.',
@@ -57,7 +52,7 @@ export const LISTAS_DEMO = [
     nombre: 'Alianza Estudiantil Democrática',
     siglas: 'AED',
     eslogan: 'Participación real, inclusión en ambas sedes y representación cercana.',
-    color_hex: '#059669',
+    color_hex: '#115e59',
     propuestas: [
       'Equidad de servicios académicos y biblioteca digital entre Sede Quito y Sede El Valle.',
       'Asambleas estudiantiles abiertas cada mes con votación vinculante.',
@@ -87,7 +82,7 @@ export const LISTAS_DEMO = [
     nombre: 'Frente Universitario Progresista',
     siglas: 'FUP',
     eslogan: 'Ciencia, investigación aplicada y defensa firme de los derechos estudiantiles.',
-    color_hex: '#d97706',
+    color_hex: '#9a3412',
     propuestas: [
       'Semilleros de investigación en Inteligencia Artificial, Ciberseguridad y Datos.',
       'Defensoría estudiantil ágil para revisión justa de calificaciones y horarios.',
@@ -117,7 +112,7 @@ export const LISTAS_DEMO = [
     nombre: 'Colectivo Transformación Digital',
     siglas: 'CTD',
     eslogan: 'Gestión ágil, campus inteligente y soluciones medibles desde el primer día.',
-    color_hex: '#7c3aed',
+    color_hex: '#4c1d95',
     propuestas: [
       'Aplicación estudiantil unificada para horarios, aulas, notas y avisos.',
       'Incubadora de emprendimientos tecnológicos liderados por estudiantes.',
