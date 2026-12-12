@@ -14,8 +14,8 @@ export default function App() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F6F6F3] font-mono-tabular text-xs uppercase tracking-widest text-[#66655D]">
-        Inicializando sistema electoral…
+      <div className="flex min-h-screen items-center justify-center bg-white font-mono-tech text-xs uppercase tracking-widest text-[#71717A]">
+        Iniciando UCE:voto…
       </div>
     );
   }
@@ -24,10 +24,10 @@ export default function App() {
   const isVotante = user && user.role === 'VOTANTE';
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F6F6F3] text-[#141413]">
+    <div className="flex min-h-screen flex-col bg-white text-[#0A0A0A]">
       <Navbar activeTab={activeTab} setActiveTab={setActiveTab} />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10 sm:px-8">
+      <main className="mx-auto w-full max-w-[1320px] flex-1 px-5 py-8 sm:px-8">
         {activeTab === 'inicio' && <HomePage onNavigate={setActiveTab} />}
         {activeTab === 'candidatos' && <CandidatosPage onNavigate={setActiveTab} />}
         {activeTab === 'sedes' && <SedesMesasPage />}
@@ -38,10 +38,12 @@ export default function App() {
           (isAdmin ? <AdminPage onNavigate={setActiveTab} /> : <HomePage onNavigate={setActiveTab} />)}
       </main>
 
-      <footer className="no-print border-t border-[#E2E2DB] bg-[#F6F6F3]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-5 text-[11px] text-[#66655D] sm:px-8">
-          <span>Universidad Central del Ecuador · Desarrollo de Sistemas de Información</span>
-          <span className="font-mono-tabular">GRUPO #1 · QUITO &amp; EL VALLE · 8 MESAS</span>
+      <footer className="no-print mt-12 border-t border-[#F4F4F5] bg-white">
+        <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-2 px-5 py-6 text-xs text-[#71717A] sm:px-8">
+          <span className="font-display font-medium text-[#0A0A0A]">
+            UCE:voto <span className="font-sans font-normal text-[#71717A]">· Desarrollo de Sistemas de Información</span>
+          </span>
+          <span className="font-mono-tech text-[11px]">GRUPO #1 · QUITO &amp; EL VALLE · 8 MESAS</span>
         </div>
       </footer>
     </div>

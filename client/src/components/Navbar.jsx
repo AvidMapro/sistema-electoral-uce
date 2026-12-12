@@ -1,5 +1,5 @@
 import React from 'react';
-import { LogOut } from 'lucide-react';
+import { LogOut, ArrowUpRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export default function Navbar({ activeTab, setActiveTab }) {
@@ -15,98 +15,93 @@ export default function Navbar({ activeTab, setActiveTab }) {
     { id: 'sedes', label: 'Sedes y Mesas', show: true },
     {
       id: 'votar',
-      label: isVotante && user.ha_votado ? 'Comprobante' : 'Cabina de Voto',
+      label: isVotante && user.ha_votado ? 'Comprobante' : 'Cabina',
       show: isVotante,
     },
     { id: 'resultados', label: 'Escrutinio', show: true },
-    { id: 'admin', label: 'Administración', show: isAdmin },
+    { id: 'admin', label: 'Tribunal', show: isAdmin },
   ].filter((item) => item.show);
 
   const isOpen = proceso?.estado === 'ABIERTO' && proceso?.horario_abierto;
-  const statusLabel = isOpen
-    ? 'JORNADA ABIERTA'
-    : proceso?.estado === 'CERRADO'
-      ? 'PROCESO CERRADO'
-      : 'CONFIGURACIÓN';
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-[#E2E2DB] bg-[#F6F6F3]/95 backdrop-blur-sm">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
-        {/* Minimalist institutional wordmark */}
-        <button
-          type="button"
-          onClick={() => setActiveTab('inicio')}
-          className="flex items-center gap-3 py-3.5 text-left"
-        >
-          <span className="h-4 w-[3px] bg-[#9B1C1C]" aria-hidden="true" />
-          <div className="flex items-baseline gap-2.5">
-            <span className="text-[15px] font-semibold tracking-tight text-[#141413]">
-              UCE Electoral
+    <header className="no-print sticky top-0 z-40 bg-white/90 backdrop-blur-md">
+      <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-4 px-5 py-3.5 sm:px-8">
+        {/* Left: geometric emblem + details.so-style soft pill navigation */}
+        <div className="flex items-center gap-5">
+          <button
+            type="button"
+            onClick={() => setActiveTab('inicio')}
+            className="flex items-center gap-2.5 text-left"
+            title="UCE Electoral"
+          >
+            <svg
+              width="28"
+              height="28"
+              viewBox="0 0 28 28"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <rect width="28" height="28" rx="8" fill="#0A0A0A" />
+              <rect x="7" y="8" width="14" height="2.6" rx="1.3" fill="#D9F99D" />
+              <path
+                d="M9 13.5H19V18.5C19 19.6 18.1 20.5 17 20.5H11C9.9 20.5 9 19.6 9 18.5V13.5Z"
+                fill="#FFFFFF"
+              />
+            </svg>
+            <span className="font-display text-[17px] font-semibold tracking-tight text-[#0A0A0A]">
+              UCE<span className="text-[#71717A]">:voto</span>
             </span>
-            <span className="hidden font-mono-tabular text-[11px] text-[#66655D] sm:inline">
-              2026–2027
-            </span>
-          </div>
-        </button>
+          </button>
 
-        {/* Text-only hairline navigation */}
-        <nav className="flex items-center gap-1 overflow-x-auto sm:gap-5">
-          {navItems.map((item) => {
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={`relative whitespace-nowrap px-2 py-4 text-[13px] font-medium transition ${
-                  active ? 'text-[#141413]' : 'text-[#6B6A62] hover:text-[#141413]'
-                }`}
-              >
-                {item.label}
-                {active && (
-                  <span
-                    className="absolute inset-x-1 bottom-0 h-[2px] bg-[#141413]"
-                    aria-hidden="true"
-                  />
-                )}
-              </button>
-            );
-          })}
-        </nav>
+          <nav className="hidden items-center gap-1 md:flex">
+            {navItems.map((item) => {
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`rounded-full px-3.5 py-1.5 text-[13.5px] font-medium ${
+                    active
+                      ? 'bg-[#F4F4F5] text-[#0A0A0A]'
+                      : 'text-[#52525B] hover:bg-[#F4F4F5]/70 hover:text-[#0A0A0A]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+        </div>
 
-        {/* Right: restrained live indicator + session */}
-        <div className="flex shrink-0 items-center gap-3 py-2.5">
+        {/* Right: status + session pills */}
+        <div className="flex items-center gap-2">
           {proceso && (
-            <div className="hidden items-center gap-2 border-r border-[#E2E2DB] pr-3 md:flex">
+            <span
+              className={`hidden items-center gap-1.5 rounded-full px-3 py-1.5 font-mono-tech text-[11px] font-medium sm:inline-flex ${
+                isOpen
+                  ? 'bg-[#0A0A0A] text-[#D9F99D]'
+                  : 'bg-[#F4F4F5] text-[#52525B]'
+              }`}
+            >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  isOpen
-                    ? 'bg-[#15803D]'
-                    : proceso.estado === 'CERRADO'
-                      ? 'bg-[#66655D]'
-                      : 'bg-[#B45309]'
+                  isOpen ? 'bg-[#D9F99D]' : 'bg-[#71717A]'
                 }`}
               />
-              <span className="font-mono-tabular text-[10px] font-medium tracking-[0.08em] text-[#57564F]">
-                {statusLabel}
-              </span>
-            </div>
+              {isOpen ? 'ABIERTO' : proceso.estado}
+            </span>
           )}
 
           {user ? (
-            <div className="flex items-center gap-2.5">
-              <div className="hidden text-right sm:block">
-                <p className="text-xs font-medium leading-tight text-[#141413]">
-                  {user.role === 'VOTANTE'
-                    ? `${user.nombres.split(' ')[0]} ${user.apellidos.split(' ')[0]}`
-                    : user.username}
-                </p>
-                <p className="font-mono-tabular text-[10px] text-[#66655D]">
-                  {user.role === 'VOTANTE'
-                    ? `${user.sede_codigo} · M${user.mesa_numero} (${user.rango_mesa})`
-                    : user.role}
-                </p>
-              </div>
+            <div className="flex items-center gap-1.5">
+              <span className="hidden rounded-full bg-[#F4F4F5] px-3.5 py-1.5 text-xs font-medium text-[#0A0A0A] sm:inline-block">
+                {user.role === 'VOTANTE'
+                  ? `${user.nombres.split(' ')[0]} · M${user.mesa_numero}`
+                  : user.username}
+              </span>
               <button
                 type="button"
                 onClick={() => {
@@ -114,17 +109,41 @@ export default function Navbar({ activeTab, setActiveTab }) {
                   setActiveTab('inicio');
                 }}
                 title="Cerrar sesión"
-                className="flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#E2E2DB] bg-white text-[#57564F] hover:border-[#141413] hover:text-[#141413]"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#F4F4F5] text-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-white"
               >
                 <LogOut className="h-3.5 w-3.5" />
               </button>
             </div>
           ) : (
-            <span className="hidden font-mono-tabular text-[11px] text-[#66655D] sm:inline">
-              CONSULTA PÚBLICA
-            </span>
+            <button
+              type="button"
+              onClick={() => setActiveTab('inicio')}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#0A0A0A] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#27272A]"
+            >
+              Acceder
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
           )}
         </div>
+      </div>
+
+      {/* Mobile pill nav strip */}
+      <div className="flex items-center gap-1 overflow-x-auto border-t border-[#F4F4F5] px-5 py-2 md:hidden">
+        {navItems.map((item) => {
+          const active = activeTab === item.id;
+          return (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setActiveTab(item.id)}
+              className={`whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium ${
+                active ? 'bg-[#0A0A0A] text-white' : 'bg-[#F4F4F5] text-[#52525B]'
+              }`}
+            >
+              {item.label}
+            </button>
+          );
+        })}
       </div>
     </header>
   );

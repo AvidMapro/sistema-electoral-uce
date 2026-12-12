@@ -13,9 +13,9 @@ import { seedDatabase } from '../db/seedData.js';
 function makeAvatarDataUri(nombres, apellidos, accentHex = '#1e3a8a') {
   const initials = `${(nombres || 'C').trim()[0] || 'C'}${(apellidos || 'E').trim()[0] || 'E'}`.toUpperCase();
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
-    <rect width="160" height="160" fill="#F0F0EB"/>
-    <rect x="0" y="0" width="160" height="6" fill="${accentHex}"/>
-    <text x="80" y="96" font-family="Georgia, serif" font-size="56" font-weight="400" fill="#141413" text-anchor="middle">${initials}</text>
+    <rect width="160" height="160" rx="32" fill="#0A0A0A"/>
+    <circle cx="130" cy="30" r="10" fill="${accentHex}"/>
+    <text x="80" y="98" font-family="system-ui, -apple-system, sans-serif" font-size="54" font-weight="700" letter-spacing="-2" fill="#FFFFFF" text-anchor="middle">${initials}</text>
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
