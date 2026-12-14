@@ -66,7 +66,7 @@ npm run db:reset  # Reinicia la base de datos a su estado inicial limpio
 
 ## Documentación del Cronograma (`docs/`)
 
-- **[SRS Formal — Especificación de Requerimientos de Software (IEEE Std 830-1998 / ISO/IEC/IEEE 29148:2018)](docs/SRS_IEEE830_Sistema_Electoral_UCE.md)**
+- **[SRS Formal — Especificación de Requerimientos de Software (IEEE Std 830-1998 / ISO/IEC/IEEE 29148:2018)](docs/SRS_IEEE830_Sistema_Electoral_UCE.md)** · **[Descargar en Word (.docx)](docs/SRS_IEEE830_Sistema_Electoral_UCE.docx)**
 - [01 — Diagnóstico inicial, Acta de alcance y Catálogo de reglas (T01–T03)](docs/01-diagnostico-alcance-reglas.md)
 - [02 — Resumen ejecutivo SRS y Priorización MoSCoW (T04–T05)](docs/02-srs-ieee830-moscow.md)
 - [03 — Casos de Uso, DFD Balanceado, DER, Diccionario de Datos y P-Specs (T06–T09)](docs/03-modelamiento-dfd-der-pspecs.md)
