@@ -1,4 +1,6 @@
-# Fase 2 — Especificación de Requerimientos de Software (SRS IEEE 830 / ISO 29148) y Priorización MoSCoW (T04–T05 · Hito H02)
+# Fase 2 — Resumen Ejecutivo SRS y Priorización MoSCoW (T04–T05 · Hito H02)
+
+> **Documento formal completo:** Para la especificación integral bajo el estándar **IEEE Std 830-1998 / ISO/IEC/IEEE 29148:2018** (Portada, Secciones 1–4, Interfaces Externas, RF-01 a RF-15, RNF del Producto/Organización/Externos, Sistemas Críticos, Casos de Uso, Gestión de Cambios y Matriz de Trazabilidad), consultar **[SRS_IEEE830_Sistema_Electoral_UCE.md](SRS_IEEE830_Sistema_Electoral_UCE.md)**.
 
 ---
 
